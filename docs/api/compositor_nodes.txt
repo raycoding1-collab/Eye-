@@ -1,0 +1,430 @@
+compositor: node group CompositorNodeTree; scene attr compositing_node_group exists: True
+
+=== CompositorNodeAlphaOver ===
+  inputs: Background<RGBA>, Foreground<RGBA>, Factor<VALUE>, Type<MENU>, Straight Alpha<BOOLEAN>
+  outputs: Image<RGBA>
+
+=== CompositorNodeAntiAliasing ===
+  inputs: Image<RGBA>, Threshold<VALUE>, Contrast Limit<VALUE>, Corner Rounding<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeBilateralblur ===
+  inputs: Image<RGBA>, Determinator<RGBA>, Size<INT>, Threshold<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeBlankImage ===
+  inputs: Color<RGBA>, Size<INT_VECTOR>
+  outputs: Image<RGBA>
+
+=== CompositorNodeBlur ===
+  inputs: Image<RGBA>, Size<VECTOR>, Type<MENU>, Extend Bounds<BOOLEAN>, Separable<BOOLEAN>
+  outputs: Image<RGBA>
+
+=== CompositorNodeBokehBlur ===
+  inputs: Image<RGBA>, Bokeh<RGBA>, Size<VALUE>, Mask<VALUE>, Extend Bounds<BOOLEAN>
+  outputs: Image<RGBA>
+
+=== CompositorNodeBokehImage ===
+  inputs: Flaps<INT>, Angle<VALUE>, Roundness<VALUE>, Catadioptric Size<VALUE>, Color Shift<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeBoxMask ===
+  inputs: Operation<MENU>, Mask<VALUE>, Value<VALUE>, Position<VECTOR>, Size<VECTOR>, Rotation<VALUE>
+  outputs: Mask<VALUE>
+
+=== CompositorNodeBrightContrast ===
+  inputs: Image<RGBA>, Brightness<VALUE>, Contrast<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeChannelMatte ===
+  inputs: Image<RGBA>, Minimum<VALUE>, Maximum<VALUE>, Color Space<MENU>, RGB Key Channel<MENU>, HSV Key Channel<MENU>, YUV Key Channel<MENU>, YCbCr Key Channel<MENU>, Limit Method<MENU>, RGB Limit Channel<MENU>, HSV Limit Channel<MENU>, YUV Limit Channel<MENU>, YCbCr Limit Channel<MENU>
+  outputs: Image<RGBA>, Matte<VALUE>
+
+=== CompositorNodeChromaMatte ===
+  inputs: Image<RGBA>, Key Color<RGBA>, Minimum<VALUE>, Maximum<VALUE>, Falloff<VALUE>
+  outputs: Image<RGBA>, Matte<VALUE>
+
+=== CompositorNodeColorBalance ===
+  inputs: Image<RGBA>, Factor<VALUE>, Type<MENU>, Lift<VALUE>, Lift<RGBA>, Gamma<VALUE>, Gamma<RGBA>, Gain<VALUE>, Gain<RGBA>, Offset<VALUE>, Offset<RGBA>, Power<VALUE>, Power<RGBA>, Slope<VALUE>, Slope<RGBA>, Temperature<VALUE>, Tint<VALUE>, Temperature<VALUE>, Tint<VALUE>
+  outputs: Image<RGBA>
+  .input_whitepoint: FLOAT
+  .output_whitepoint: FLOAT
+
+=== CompositorNodeColorCorrection ===
+  inputs: Image<RGBA>, Mask<VALUE>, Saturation<VALUE>, Contrast<VALUE>, Gamma<VALUE>, Gain<VALUE>, Offset<VALUE>, Saturation<VALUE>, Contrast<VALUE>, Gamma<VALUE>, Gain<VALUE>, Offset<VALUE>, Saturation<VALUE>, Contrast<VALUE>, Gamma<VALUE>, Gain<VALUE>, Offset<VALUE>, Saturation<VALUE>, Contrast<VALUE>, Gamma<VALUE>, Gain<VALUE>, Offset<VALUE>, Midtones Start<VALUE>, Midtones End<VALUE>, Red<BOOLEAN>, Green<BOOLEAN>, Blue<BOOLEAN>
+  outputs: Image<RGBA>
+
+=== CompositorNodeColorMatte ===
+  inputs: Image<RGBA>, Key Color<RGBA>, Hue<VALUE>, Saturation<VALUE>, Value<VALUE>
+  outputs: Image<RGBA>, Matte<VALUE>
+
+=== CompositorNodeColorSpill ===
+  inputs: Image<RGBA>, Factor<VALUE>, Spill Channel<MENU>, Limit Method<MENU>, Limit Channel<MENU>, Limit Strength<VALUE>, Use Spill Strength<BOOLEAN>, Strength<RGBA>
+  outputs: Image<RGBA>
+
+=== CompositorNodeCombineColor ===
+  inputs: Red<VALUE>, Green<VALUE>, Blue<VALUE>, Alpha<VALUE>
+  outputs: Image<RGBA>
+  .mode: {RGB, HSV, HSL, YCC, YUV}
+  .ycc_mode: {ITUBT601, ITUBT709, JFIF}
+
+=== CompositorNodeConvertColorSpace ===
+  inputs: Image<RGBA>
+  outputs: Image<RGBA>
+  .from_color_space: {ACES 1.3 sRGB, ACES 2.0 sRGB, ACES2065-1, ACEScc, ACEScct, ACEScg, ADX10, ADX16, ARRI LogC3 (EI800), ARRI LogC4, AgX Base sRGB, AgX Log, Apple Log, Apple Log 2, BMDFilm WideGamut Gen5, CanonLog2 CinemaGamut D55, CanonLog3 CinemaGamut D55, D-Log D-Gamut, DaVinci Intermediate WideGamut, Display P3, Filmic Log, Filmic sRGB, Gamma 1.8 Encoded Rec.709, Gamma 2.2 Encoded AP1, Gamma 2.2 Encoded AdobeRGB, Gamma 2.2 Encoded Rec.709, Gamma 2.4 Encoded Rec.709, Khronos PBR Neutral sRGB, Linear ARRI Wide Gamut 3, Linear ARRI Wide Gamut 4, Linear Adobe RGB, Linear Apple Wide Gamut, Linear BMD WideGamut Gen5, Linear CIE-XYZ D65, Linear CIE-XYZ E, Linear CinemaGamut D55, Linear D-Gamut, Linear DCI-P3 D65, Linear DaVinci WideGamut, Linear FilmLight E-Gamut, Linear REDWideGamutRGB, Linear Rec.2020, Linear Rec.709, Linear S-Gamut3, Linear S-Gamut3.Cine, Linear V-Gamut, Linear Venice S-Gamut3, Linear Venice S-Gamut3.Cine, Log3G10 REDWideGamutRGB, Non-Color, Rec.1886, Rec.2020, Rec.2100-HLG, Rec.2100-PQ, Rec.709-A, S-Log3 S-Gamut3, S-Log3 S-Gamut3.Cine, S-Log3 Venice S-Gamut3, S-Log3 Venice S-Gamut3.Cine, V-Log V-Gamut, sRGB, sRGB Encoded AP1, sRGB Encoded P3-D65, scene_linear}
+  .from_interop_id: {NONE, blender:agxlog_rec2020_scene, blender:filmiclog_rec709_scene, blender:g1961_rec709_display, blender:g24_rec2020_display, blender:lin_ciexyze_scene, blender:lin_egamut_scene, data, g18_rec709_scene, g22_adobergb_scene, g22_ap1_scene, g22_rec709_scene, g24_rec709_display, g24_rec709_scene, hlg_rec2020_display, lin_adobergb_scene, lin_ap0_scene, lin_ap1_scene, lin_ciexyzd65_scene, lin_p3d65_scene, lin_rec2020_scene, lin_rec709_scene, ocio:acescc_ap1_scene, ocio:acescct_ap1_scene, ocio:adx10_apd_scene, ocio:adx16_apd_scene, ocio:applelog_applewg_scene, ocio:applelog_rec2020_scene, ocio:arrilogc3_awg3_scene, ocio:arrilogc4_awg4_scene, ocio:bmdfilm5_wg5_scene, ocio:canonlog2_cgamutd55_scene, ocio:canonlog3_cgamutd55_scene, ocio:davinci_dwg_scene, ocio:djilog_dgamut_scene, ocio:lin_awg3_scene, ocio:lin_awg4_scene, ocio:lin_bmdwg5_scene, ocio:lin_cgamutd55_scene, ocio:lin_dgamut_scene, ocio:lin_dwg_scene, ocio:lin_rwg_scene, ocio:lin_sgamut3_scene, ocio:lin_sgamut3cine_scene, ocio:lin_sgamut3cinevenice_scene, ocio:lin_sgamut3venice_scene, ocio:lin_vgamut_scene, ocio:linear_applewg_scene, ocio:redlog3g10_rwg_scene, ocio:slog3_sgamut3_scene, ocio:slog3_sgamut3cine_scene, ocio:slog3_sgamut3cinevenice_scene, ocio:slog3_sgamut3venice_scene, ocio:vlog_vgamut_scene, pq_rec2020_display, srgb_ap1_scene, srgb_p3d65_display, srgb_p3d65_scene, srgb_rec709_display, g22_rec709_display, lin_p3d65_display, lin_rec2020_display, lin_rec709_display, srgb_rec709_scene}
+  .to_color_space: {ACES 1.3 sRGB, ACES 2.0 sRGB, ACES2065-1, ACEScc, ACEScct, ACEScg, ADX10, ADX16, ARRI LogC3 (EI800), ARRI LogC4, AgX Base sRGB, AgX Log, Apple Log, Apple Log 2, BMDFilm WideGamut Gen5, CanonLog2 CinemaGamut D55, CanonLog3 CinemaGamut D55, D-Log D-Gamut, DaVinci Intermediate WideGamut, Display P3, Filmic Log, Filmic sRGB, Gamma 1.8 Encoded Rec.709, Gamma 2.2 Encoded AP1, Gamma 2.2 Encoded AdobeRGB, Gamma 2.2 Encoded Rec.709, Gamma 2.4 Encoded Rec.709, Khronos PBR Neutral sRGB, Linear ARRI Wide Gamut 3, Linear ARRI Wide Gamut 4, Linear Adobe RGB, Linear Apple Wide Gamut, Linear BMD WideGamut Gen5, Linear CIE-XYZ D65, Linear CIE-XYZ E, Linear CinemaGamut D55, Linear D-Gamut, Linear DCI-P3 D65, Linear DaVinci WideGamut, Linear FilmLight E-Gamut, Linear REDWideGamutRGB, Linear Rec.2020, Linear Rec.709, Linear S-Gamut3, Linear S-Gamut3.Cine, Linear V-Gamut, Linear Venice S-Gamut3, Linear Venice S-Gamut3.Cine, Log3G10 REDWideGamutRGB, Non-Color, Rec.1886, Rec.2020, Rec.2100-HLG, Rec.2100-PQ, Rec.709-A, S-Log3 S-Gamut3, S-Log3 S-Gamut3.Cine, S-Log3 Venice S-Gamut3, S-Log3 Venice S-Gamut3.Cine, V-Log V-Gamut, sRGB, sRGB Encoded AP1, sRGB Encoded P3-D65, scene_linear}
+  .to_interop_id: {NONE, blender:agxlog_rec2020_scene, blender:filmiclog_rec709_scene, blender:g1961_rec709_display, blender:g24_rec2020_display, blender:lin_ciexyze_scene, blender:lin_egamut_scene, data, g18_rec709_scene, g22_adobergb_scene, g22_ap1_scene, g22_rec709_scene, g24_rec709_display, g24_rec709_scene, hlg_rec2020_display, lin_adobergb_scene, lin_ap0_scene, lin_ap1_scene, lin_ciexyzd65_scene, lin_p3d65_scene, lin_rec2020_scene, lin_rec709_scene, ocio:acescc_ap1_scene, ocio:acescct_ap1_scene, ocio:adx10_apd_scene, ocio:adx16_apd_scene, ocio:applelog_applewg_scene, ocio:applelog_rec2020_scene, ocio:arrilogc3_awg3_scene, ocio:arrilogc4_awg4_scene, ocio:bmdfilm5_wg5_scene, ocio:canonlog2_cgamutd55_scene, ocio:canonlog3_cgamutd55_scene, ocio:davinci_dwg_scene, ocio:djilog_dgamut_scene, ocio:lin_awg3_scene, ocio:lin_awg4_scene, ocio:lin_bmdwg5_scene, ocio:lin_cgamutd55_scene, ocio:lin_dgamut_scene, ocio:lin_dwg_scene, ocio:lin_rwg_scene, ocio:lin_sgamut3_scene, ocio:lin_sgamut3cine_scene, ocio:lin_sgamut3cinevenice_scene, ocio:lin_sgamut3venice_scene, ocio:lin_vgamut_scene, ocio:linear_applewg_scene, ocio:redlog3g10_rwg_scene, ocio:slog3_sgamut3_scene, ocio:slog3_sgamut3cine_scene, ocio:slog3_sgamut3cinevenice_scene, ocio:slog3_sgamut3venice_scene, ocio:vlog_vgamut_scene, pq_rec2020_display, srgb_ap1_scene, srgb_p3d65_display, srgb_p3d65_scene, srgb_rec709_display, g22_rec709_display, lin_p3d65_display, lin_rec2020_display, lin_rec709_display, srgb_rec709_scene}
+
+=== CompositorNodeConvertToDisplay ===
+  inputs: Image<RGBA>, Invert<BOOLEAN>
+  outputs: Image<RGBA>
+  .view_settings: POINTER
+  .display_settings: POINTER
+
+=== CompositorNodeConvolve ===
+  inputs: Image<RGBA>, Kernel Data Type<MENU>, Kernel<VALUE>, Kernel<RGBA>, Normalize Kernel<BOOLEAN>
+  outputs: Image<RGBA>
+
+=== CompositorNodeCornerPin ===
+  inputs: Image<RGBA>, Upper Left<VECTOR>, Upper Right<VECTOR>, Lower Left<VECTOR>, Lower Right<VECTOR>, Interpolation<MENU>, Extension X<MENU>, Extension Y<MENU>
+  outputs: Image<RGBA>, Plane<VALUE>
+
+=== CompositorNodeCrop ===
+  inputs: Image<RGBA>, X<INT>, Y<INT>, Width<INT>, Height<INT>, Alpha Crop<BOOLEAN>
+  outputs: Image<RGBA>
+
+=== CompositorNodeCryptomatte ===
+  inputs: Image<RGBA>, Crypto 00<RGBA>, Crypto 01<RGBA>, Crypto 02<RGBA>
+  outputs: Image<RGBA>, Matte<VALUE>, Pick<RGBA>
+  .matte_id: STRING
+  .add: FLOAT
+  .remove: FLOAT
+
+=== CompositorNodeCryptomatteV2 ===
+  inputs: Image<RGBA>
+  outputs: Image<RGBA>, Matte<VALUE>, Pick<RGBA>
+  .source: {RENDER, IMAGE}
+  .scene: POINTER
+  .image: POINTER
+  .matte_id: STRING
+  .add: FLOAT
+  .remove: FLOAT
+  .layer_name: {CryptoObject, CryptoMaterial, CryptoAsset}
+  .entries: COLLECTION
+  .frame_duration: INT
+  .frame_start: INT
+  .frame_offset: INT
+  .use_cyclic: BOOLEAN
+  .use_auto_refresh: BOOLEAN
+  .layer: {PLACEHOLDER}
+  .has_layers: BOOLEAN
+  .view: {ALL}
+  .has_views: BOOLEAN
+
+=== CompositorNodeCurveRGB ===
+  inputs: Image<RGBA>, Factor<VALUE>, Black Level<RGBA>, White Level<RGBA>
+  outputs: Image<RGBA>
+  .mapping: POINTER
+
+=== CompositorNodeDBlur ===
+  inputs: Image<RGBA>, Samples<INT>, Center<VECTOR>, Rotation<VALUE>, Scale<VALUE>, Amount<VALUE>, Direction<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeDefocus ===
+  inputs: Image<RGBA>, Z<VALUE>
+  outputs: Image<RGBA>
+  .scene: POINTER
+  .bokeh: {OCTAGON, HEPTAGON, HEXAGON, PENTAGON, SQUARE, TRIANGLE, CIRCLE}
+  .angle: FLOAT
+  .f_stop: FLOAT
+  .blur_max: FLOAT
+  .use_zbuffer: BOOLEAN
+  .z_scale: FLOAT
+
+=== CompositorNodeDenoise ===
+  inputs: Image<RGBA>, Albedo<RGBA>, Normal<VECTOR>, HDR<BOOLEAN>, Prefilter<MENU>, Quality<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeDespeckle ===
+  inputs: Image<RGBA>, Factor<VALUE>, Color Threshold<VALUE>, Neighbor Threshold<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeDiffMatte ===
+  inputs: Image 1<RGBA>, Image 2<RGBA>, Tolerance<VALUE>, Falloff<VALUE>
+  outputs: Image<RGBA>, Matte<VALUE>
+
+=== CompositorNodeDilateErode ===
+  inputs: Mask<VALUE>, Size<INT>, Type<MENU>, Falloff Size<VALUE>, Falloff<MENU>
+  outputs: Mask<VALUE>
+
+=== CompositorNodeDisplace ===
+  inputs: Image<RGBA>, Displacement<VECTOR>, Interpolation<MENU>, Extension X<MENU>, Extension Y<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeDistanceMatte ===
+  inputs: Image<RGBA>, Key Color<RGBA>, Color Space<MENU>, Tolerance<VALUE>, Falloff<VALUE>
+  outputs: Image<RGBA>, Matte<VALUE>
+
+=== CompositorNodeDoubleEdgeMask ===
+  inputs: Outer Mask<VALUE>, Inner Mask<VALUE>, Image Edges<BOOLEAN>, Only Inside Outer<BOOLEAN>
+  outputs: Mask<VALUE>
+
+=== CompositorNodeEllipseMask ===
+  inputs: Operation<MENU>, Mask<VALUE>, Value<VALUE>, Position<VECTOR>, Size<VECTOR>, Rotation<VALUE>
+  outputs: Mask<VALUE>
+
+=== CompositorNodeExposure ===
+  inputs: Image<RGBA>, Exposure<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeFilter ===
+  inputs: Image<RGBA>, Factor<VALUE>, Type<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeFlip ===
+  inputs: Image<RGBA>, Flip X<BOOLEAN>, Flip Y<BOOLEAN>
+  outputs: Image<RGBA>
+
+=== CompositorNodeGlare ===
+  inputs: Image<RGBA>, Type<MENU>, Quality<MENU>, Threshold<VALUE>, Smoothness<VALUE>, Clamp<BOOLEAN>, Maximum<VALUE>, Strength<VALUE>, Saturation<VALUE>, Tint<RGBA>, Size<VALUE>, Streaks<INT>, Streaks Angle<VALUE>, Iterations<INT>, Fade<VALUE>, Color Modulation<VALUE>, Diagonal<BOOLEAN>, Sun Position<VECTOR>, Jitter<VALUE>, Kernel Data Type<MENU>, Kernel<VALUE>, Kernel<RGBA>
+  outputs: Image<RGBA>, Glare<RGBA>, Highlights<RGBA>
+
+=== CompositorNodeGroup ===
+  inputs: 
+  outputs: 
+  .node_tree: POINTER
+
+=== CompositorNodeHueCorrect ===
+  inputs: Image<RGBA>, Factor<VALUE>
+  outputs: Image<RGBA>
+  .mapping: POINTER
+
+=== CompositorNodeHueSat ===
+  inputs: Image<RGBA>, Hue<VALUE>, Saturation<VALUE>, Value<VALUE>, Factor<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeIDMask ===
+  inputs: ID value<VALUE>, Index<INT>, Anti-Alias<BOOLEAN>
+  outputs: Alpha<VALUE>
+
+=== CompositorNodeImage ===
+  inputs: 
+  outputs: Image<RGBA>, Alpha<VALUE>
+  .image: POINTER
+  .frame_duration: INT
+  .frame_start: INT
+  .frame_offset: INT
+  .use_cyclic: BOOLEAN
+  .use_auto_refresh: BOOLEAN
+  .layer: {PLACEHOLDER}
+  .has_layers: BOOLEAN
+  .view: {ALL}
+  .has_views: BOOLEAN
+
+=== CompositorNodeImageCoordinates ===
+  inputs: Image<RGBA>
+  outputs: Uniform<VECTOR>, Normalized<VECTOR>, Pixel<INT_VECTOR>
+
+=== CompositorNodeImageInfo ===
+  inputs: Image<RGBA>
+  outputs: Dimensions<INT_VECTOR>, Resolution<INT_VECTOR>, Location<VECTOR>, Rotation<VALUE>, Scale<VECTOR>
+
+=== CompositorNodeInpaint ===
+  inputs: Image<RGBA>, Size<INT>
+  outputs: Image<RGBA>
+
+=== CompositorNodeInvert ===
+  inputs: Color<RGBA>, Factor<VALUE>, Invert Color<BOOLEAN>, Invert Alpha<BOOLEAN>
+  outputs: Color<RGBA>
+
+=== CompositorNodeKeying ===
+  inputs: Image<RGBA>, Key Color<RGBA>, Blur Size<INT>, Balance<VALUE>, Black Level<VALUE>, White Level<VALUE>, Size<INT>, Tolerance<VALUE>, Garbage Matte<VALUE>, Core Matte<VALUE>, Blur Size<INT>, Dilate Size<INT>, Feather Size<INT>, Feather Falloff<MENU>, Strength<VALUE>, Balance<VALUE>
+  outputs: Image<RGBA>, Matte<VALUE>, Edges<VALUE>
+
+=== CompositorNodeKeyingScreen ===
+  inputs: Smoothness<VALUE>
+  outputs: Screen<RGBA>
+  .clip: POINTER
+  .tracking_object: STRING
+
+=== CompositorNodeKuwahara ===
+  inputs: Image<RGBA>, Size<VALUE>, Type<MENU>, Uniformity<INT>, Sharpness<VALUE>, Eccentricity<VALUE>, High Precision<BOOLEAN>
+  outputs: Image<RGBA>
+
+=== CompositorNodeLensdist ===
+  inputs: Image<RGBA>, Type<MENU>, Distortion<VALUE>, Dispersion<VALUE>, Jitter<BOOLEAN>, Fit<BOOLEAN>
+  outputs: Image<RGBA>
+
+=== CompositorNodeLevels ===
+  inputs: Image<RGBA>, Channel<MENU>
+  outputs: Mean<VALUE>, Standard Deviation<VALUE>, Minimum<VALUE>, Maximum<VALUE>
+
+=== CompositorNodeLumaMatte ===
+  inputs: Image<RGBA>, Minimum<VALUE>, Maximum<VALUE>
+  outputs: Image<RGBA>, Matte<VALUE>
+
+=== CompositorNodeMapUV ===
+  inputs: Image<RGBA>, UV<VECTOR>, Interpolation<MENU>, Extension X<MENU>, Extension Y<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeMask ===
+  inputs: Size Source<MENU>, Size X<INT>, Size Y<INT>, Feather<BOOLEAN>, Motion Blur<BOOLEAN>, Samples<INT>, Shutter<VALUE>
+  outputs: Mask<VALUE>
+  .mask: POINTER
+
+=== CompositorNodeMaskToSDF ===
+  inputs: Mask<BOOLEAN>
+  outputs: SDF<VALUE>, Nearest Pixel<INT_VECTOR>
+
+=== CompositorNodeMovieClip ===
+  inputs: 
+  outputs: Image<RGBA>, Alpha<VALUE>, Offset X<VALUE>, Offset Y<VALUE>, Scale<VALUE>, Angle<VALUE>
+  .clip: POINTER
+
+=== CompositorNodeMovieDistortion ===
+  inputs: Image<RGBA>, Type<MENU>
+  outputs: Image<RGBA>
+  .clip: POINTER
+
+=== CompositorNodeNormal ===
+  inputs: 
+  outputs: Normal<VECTOR>
+
+=== CompositorNodeNormalize ===
+  inputs: Value<VALUE>
+  outputs: Value<VALUE>
+
+=== CompositorNodeOutputFile ===
+  inputs: <CUSTOM>
+  outputs: 
+  .file_output_items: COLLECTION
+  .active_item_index: INT
+  .directory: STRING
+  .file_name: STRING
+  .format: POINTER
+  .save_as_render: BOOLEAN
+  .use_file_extension: BOOLEAN
+
+=== CompositorNodePixelate ===
+  inputs: Color<RGBA>, Size<INT>
+  outputs: Color<RGBA>
+
+=== CompositorNodePlaneTrackDeform ===
+  inputs: Image<RGBA>, Motion Blur<BOOLEAN>, Samples<INT>, Shutter<VALUE>
+  outputs: Image<RGBA>, Plane<VALUE>
+  .clip: POINTER
+  .tracking_object: STRING
+  .plane_track_name: STRING
+
+=== CompositorNodePosterize ===
+  inputs: Image<RGBA>, Steps<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodePremulKey ===
+  inputs: Image<RGBA>, Type<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeRGB ===
+  inputs: 
+  outputs: Color<RGBA>
+
+=== CompositorNodeRGBToBW ===
+  inputs: Image<RGBA>
+  outputs: Val<VALUE>
+
+=== CompositorNodeRLayers ===
+  inputs: 
+  outputs: Image<RGBA>, Alpha<VALUE>
+  .scene: POINTER
+  .layer: {PLACEHOLDER}
+
+=== CompositorNodeRelativeToPixel ===
+  inputs: Value<VECTOR>, Value<VALUE>, Image<RGBA>
+  outputs: Value<VALUE>, Value<VECTOR>
+  .data_type: {FLOAT, VECTOR}
+  .reference_dimension: {PER_DIMENSION, X, Y, Greater, Smaller, Diagonal}
+
+=== CompositorNodeRotate ===
+  inputs: Image<RGBA>, Angle<VALUE>, Interpolation<MENU>, Extension X<MENU>, Extension Y<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeScale ===
+  inputs: Image<RGBA>, Type<MENU>, X<VALUE>, Y<VALUE>, Frame Type<MENU>, Interpolation<MENU>, Extension X<MENU>, Extension Y<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeSceneTime ===
+  inputs: 
+  outputs: Seconds<VALUE>, Frame<VALUE>
+
+=== CompositorNodeSeparateColor ===
+  inputs: Image<RGBA>
+  outputs: Red<VALUE>, Green<VALUE>, Blue<VALUE>, Alpha<VALUE>
+  .mode: {RGB, HSV, HSL, YCC, YUV}
+  .ycc_mode: {ITUBT601, ITUBT709, JFIF}
+
+=== CompositorNodeSequencerStripInfo ===
+  inputs: 
+  outputs: Start Frame<INT>, End Frame<INT>, Location<VECTOR>, Rotation<VALUE>, Scale<VECTOR>
+
+=== CompositorNodeSetAlpha ===
+  inputs: Image<RGBA>, Alpha<VALUE>, Type<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeSplit ===
+  inputs: Position<VECTOR>, Rotation<VALUE>, Image<RGBA>, Image<RGBA>
+  outputs: Image<RGBA>
+
+=== CompositorNodeStabilize ===
+  inputs: Image<RGBA>, Frame<INT>, Invert<BOOLEAN>, Interpolation<MENU>, Extension X<MENU>, Extension Y<MENU>
+  outputs: Image<RGBA>
+  .clip: POINTER
+
+=== CompositorNodeStringToImage ===
+  inputs: String<STRING>, Font<FONT>, Size<VALUE>, Horizontal Alignment<MENU>, Vertical Alignment<MENU>, Wrap<BOOLEAN>, Width<INT>
+  outputs: Image<VALUE>
+
+=== CompositorNodeSwitch ===
+  inputs: Switch<BOOLEAN>, Off<RGBA>, On<RGBA>
+  outputs: Image<RGBA>
+
+=== CompositorNodeSwitchView ===
+  inputs: left<RGBA>, right<RGBA>
+  outputs: Image<RGBA>
+
+=== CompositorNodeTime ===
+  inputs: Start Frame<INT>, End Frame<INT>
+  outputs: Factor<VALUE>
+  .curve: POINTER
+
+=== CompositorNodeTonemap ===
+  inputs: Image<RGBA>, Type<MENU>, Key<VALUE>, Balance<VALUE>, Gamma<VALUE>, Intensity<VALUE>, Contrast<VALUE>, Light Adaptation<VALUE>, Chromatic Adaptation<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeTrackPos ===
+  inputs: Mode<MENU>, Frame<INT>
+  outputs: X<VALUE>, Y<VALUE>, Speed<VECTOR>
+  .clip: POINTER
+  .tracking_object: STRING
+  .track_name: STRING
+
+=== CompositorNodeTransform ===
+  inputs: Image<RGBA>, X<VALUE>, Y<VALUE>, Angle<VALUE>, Scale<VALUE>, Interpolation<MENU>, Extension X<MENU>, Extension Y<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeTranslate ===
+  inputs: Image<RGBA>, X<VALUE>, Y<VALUE>, Interpolation<MENU>, Extension X<MENU>, Extension Y<MENU>
+  outputs: Image<RGBA>
+
+=== CompositorNodeVecBlur ===
+  inputs: Image<RGBA>, Speed<VECTOR>, Depth<VALUE>, Samples<INT>, Shutter<VALUE>
+  outputs: Image<RGBA>
+
+=== CompositorNodeViewer ===
+  inputs: Image<RGBA>
+  outputs: 
+  .ui_shortcut: INT
+
+=== CompositorNodeZcombine ===
+  inputs: A<RGBA>, Depth A<VALUE>, B<RGBA>, Depth B<VALUE>, Use Alpha<BOOLEAN>, Anti-Alias<BOOLEAN>
+  outputs: Result<RGBA>, Depth<VALUE>

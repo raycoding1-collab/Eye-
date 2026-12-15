@@ -1,0 +1,426 @@
+
+=== Modifier[SUBSURF] (SubsurfModifier) ===
+  # Subdivision surface modifier
+  name: STRING  -- Modifier name
+  type: ENUM {GREASE_PENCIL_VERTEX_WEIGHT_PROXIMITY, DATA_TRANSFER, MESH_CACHE, MESH_SEQUENCE_CACHE, NORMAL_EDIT, WEIGHTED_NORMAL, UV_PROJECT, UV_WARP, VERTEX_WEIGHT_EDIT, VERTEX_WEIGHT_MIX, VERTEX_WEIGHT_PROXIMITY, GREASE_PENCIL_COLOR, GREASE_PENCIL_TINT, GREASE_PENCIL_OPACITY, GREASE_PENCIL_VERTEX_WEIGHT_ANGLE, GREASE_PENCIL_TIME, GREASE_PENCIL_TEXTURE, ARRAY, BEVEL, BOOLEAN, BUILD, DECIMATE, EDGE_SPLIT, NODES, MASK, MIRROR, MESH_TO_VOLUME, MULTIRES, REMESH, SCREW, SKIN, SOLIDIFY, SUBSURF, TRIANGULATE, VOLUME_TO_MESH, WELD, WIREFRAME, GREASE_PENCIL_ARRAY, GREASE_PENCIL_BUILD, GREASE_PENCIL_LENGTH, LINEART, GREASE_PENCIL_MIRROR, GREASE_PENCIL_MULTIPLY, GREASE_PENCIL_SIMPLIFY, GREASE_PENCIL_SUBDIV, GREASE_PENCIL_ENVELOPE, GREASE_PENCIL_OUTLINE, ARMATURE, CAST, CURVE, DISPLACE, HOOK, LAPLACIANDEFORM, LATTICE, MESH_DEFORM, SHRINKWRAP, SIMPLE_DEFORM, SMOOTH, CORRECTIVE_SMOOTH, LAPLACIANSMOOTH, SURFACE_DEFORM, WARP, WAVE, VOLUME_DISPLACE, GREASE_PENCIL_HOOK, GREASE_PENCIL_NOISE, GREASE_PENCIL_OFFSET, GREASE_PENCIL_SMOOTH, GREASE_PENCIL_THICKNESS, GREASE_PENCIL_LATTICE, GREASE_PENCIL_DASH, GREASE_PENCIL_ARMATURE, GREASE_PENCIL_SHRINKWRAP, CLOTH, COLLISION, DYNAMIC_PAINT, EXPLODE, FLUID, OCEAN, PARTICLE_INSTANCE, PARTICLE_SYSTEM, SOFT_BODY, SURFACE}  -- 
+  show_viewport: BOOLEAN  -- Display modifier in viewport
+  show_render: BOOLEAN  -- Use modifier during render
+  show_in_editmode: BOOLEAN  -- Display modifier in Edit mode
+  show_on_cage: BOOLEAN  -- Adjust edit cage to modifier result
+  show_expanded: BOOLEAN  -- Set modifier expanded in the user interface
+  is_active: BOOLEAN  -- The active modifier in the list
+  use_pin_to_last: BOOLEAN  -- Keep the modifier at the end of the list
+  is_override_data: BOOLEAN  -- In a local override object, whether this modifier comes from the linked reference object, or is local to the override
+  use_apply_on_spline: BOOLEAN  -- Apply this and all preceding deformation modifiers on splines' points rather than on filled curve/surface
+  execution_time: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Time in seconds that the modifier took to evaluate. This is only set on evaluated objects. If multiple modifiers run in parallel, execution time is not a reliable metric.
+  persistent_uid: INT default=0 range=[-2147483648,2147483647]  -- Uniquely identifies the modifier within the modifier stack that it is part of
+  uv_smooth: ENUM {NONE, PRESERVE_CORNERS, PRESERVE_CORNERS_AND_JUNCTIONS, PRESERVE_CORNERS_JUNCTIONS_AND_CONCAVE, PRESERVE_BOUNDARIES, SMOOTH_ALL}  -- Controls how smoothing is applied to UVs
+  quality: INT default=3 range=[1,10]  -- Accuracy of vertex positions, lower value is faster but less precise
+  boundary_smooth: ENUM {PRESERVE_CORNERS, ALL}  -- Controls how open boundaries are smoothed
+  subdivision_type: ENUM {CATMULL_CLARK, SIMPLE}  -- Select type of subdivision algorithm
+  levels: INT default=1 range=[0,11]  -- Number of subdivisions to perform in the 3D viewport
+  render_levels: INT default=2 range=[0,11]  -- Number of subdivisions to perform when rendering
+  show_only_control_edges: BOOLEAN  -- Skip displaying interior subdivided edges
+  use_creases: BOOLEAN  -- Use mesh crease information to sharpen edges or corners
+  use_custom_normals: BOOLEAN  -- Interpolates existing custom normals to resulting mesh
+  use_limit_surface: BOOLEAN  -- Place vertices at the surface that would be produced with infinite levels of subdivision (smoothest possible shape)
+  use_adaptive_subdivision: BOOLEAN  -- Adaptively subdivide mesh based on camera distance
+  adaptive_space: ENUM {PIXEL, OBJECT}  -- How to adaptively subdivide the mesh
+  adaptive_pixel_size: FLOAT default=1.0 range=[0.10000000149011612,1000.0]  -- Target polygon pixel size for adaptive subdivision
+  adaptive_object_edge_length: FLOAT default=0.009999999776482582 range=[9.999999747378752e-05,1000.0]  -- Target object space edge length for adaptive subdivision
+  open_adaptive_subdivision_panel: BOOLEAN  -- 
+  open_advanced_panel: BOOLEAN  -- 
+
+=== Modifier[DISPLACE] (DisplaceModifier) ===
+  # Displacement modifier
+  name: STRING  -- Modifier name
+  type: ENUM {GREASE_PENCIL_VERTEX_WEIGHT_PROXIMITY, DATA_TRANSFER, MESH_CACHE, MESH_SEQUENCE_CACHE, NORMAL_EDIT, WEIGHTED_NORMAL, UV_PROJECT, UV_WARP, VERTEX_WEIGHT_EDIT, VERTEX_WEIGHT_MIX, VERTEX_WEIGHT_PROXIMITY, GREASE_PENCIL_COLOR, GREASE_PENCIL_TINT, GREASE_PENCIL_OPACITY, GREASE_PENCIL_VERTEX_WEIGHT_ANGLE, GREASE_PENCIL_TIME, GREASE_PENCIL_TEXTURE, ARRAY, BEVEL, BOOLEAN, BUILD, DECIMATE, EDGE_SPLIT, NODES, MASK, MIRROR, MESH_TO_VOLUME, MULTIRES, REMESH, SCREW, SKIN, SOLIDIFY, SUBSURF, TRIANGULATE, VOLUME_TO_MESH, WELD, WIREFRAME, GREASE_PENCIL_ARRAY, GREASE_PENCIL_BUILD, GREASE_PENCIL_LENGTH, LINEART, GREASE_PENCIL_MIRROR, GREASE_PENCIL_MULTIPLY, GREASE_PENCIL_SIMPLIFY, GREASE_PENCIL_SUBDIV, GREASE_PENCIL_ENVELOPE, GREASE_PENCIL_OUTLINE, ARMATURE, CAST, CURVE, DISPLACE, HOOK, LAPLACIANDEFORM, LATTICE, MESH_DEFORM, SHRINKWRAP, SIMPLE_DEFORM, SMOOTH, CORRECTIVE_SMOOTH, LAPLACIANSMOOTH, SURFACE_DEFORM, WARP, WAVE, VOLUME_DISPLACE, GREASE_PENCIL_HOOK, GREASE_PENCIL_NOISE, GREASE_PENCIL_OFFSET, GREASE_PENCIL_SMOOTH, GREASE_PENCIL_THICKNESS, GREASE_PENCIL_LATTICE, GREASE_PENCIL_DASH, GREASE_PENCIL_ARMATURE, GREASE_PENCIL_SHRINKWRAP, CLOTH, COLLISION, DYNAMIC_PAINT, EXPLODE, FLUID, OCEAN, PARTICLE_INSTANCE, PARTICLE_SYSTEM, SOFT_BODY, SURFACE}  -- 
+  show_viewport: BOOLEAN  -- Display modifier in viewport
+  show_render: BOOLEAN  -- Use modifier during render
+  show_in_editmode: BOOLEAN  -- Display modifier in Edit mode
+  show_on_cage: BOOLEAN  -- Adjust edit cage to modifier result
+  show_expanded: BOOLEAN  -- Set modifier expanded in the user interface
+  is_active: BOOLEAN  -- The active modifier in the list
+  use_pin_to_last: BOOLEAN  -- Keep the modifier at the end of the list
+  is_override_data: BOOLEAN  -- In a local override object, whether this modifier comes from the linked reference object, or is local to the override
+  use_apply_on_spline: BOOLEAN  -- Apply this and all preceding deformation modifiers on splines' points rather than on filled curve/surface
+  execution_time: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Time in seconds that the modifier took to evaluate. This is only set on evaluated objects. If multiple modifiers run in parallel, execution time is not a reliable metric.
+  persistent_uid: INT default=0 range=[-2147483648,2147483647]  -- Uniquely identifies the modifier within the modifier stack that it is part of
+  vertex_group: STRING  -- Name of Vertex Group which determines influence of modifier per point
+  mid_level: FLOAT default=0.5 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Material value that gives no displacement
+  strength: FLOAT default=1.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Amount to displace geometry
+  direction: ENUM {X, Y, Z, NORMAL, CUSTOM_NORMAL, RGB_TO_XYZ}  -- 
+  space: ENUM {LOCAL, GLOBAL}  -- 
+  invert_vertex_group: BOOLEAN  -- Invert vertex group influence
+  texture: POINTER -> Texture  -- 
+  texture_coords: ENUM {LOCAL, GLOBAL, OBJECT, UV}  -- 
+  uv_layer: STRING  -- UV map name
+  texture_coords_object: POINTER -> Object  -- Object to set the texture coordinates
+  texture_coords_bone: STRING  -- Bone to set the texture coordinates
+
+=== Modifier[SOLIDIFY] (SolidifyModifier) ===
+  # Create a solid skin, compensating for sharp angles
+  name: STRING  -- Modifier name
+  type: ENUM {GREASE_PENCIL_VERTEX_WEIGHT_PROXIMITY, DATA_TRANSFER, MESH_CACHE, MESH_SEQUENCE_CACHE, NORMAL_EDIT, WEIGHTED_NORMAL, UV_PROJECT, UV_WARP, VERTEX_WEIGHT_EDIT, VERTEX_WEIGHT_MIX, VERTEX_WEIGHT_PROXIMITY, GREASE_PENCIL_COLOR, GREASE_PENCIL_TINT, GREASE_PENCIL_OPACITY, GREASE_PENCIL_VERTEX_WEIGHT_ANGLE, GREASE_PENCIL_TIME, GREASE_PENCIL_TEXTURE, ARRAY, BEVEL, BOOLEAN, BUILD, DECIMATE, EDGE_SPLIT, NODES, MASK, MIRROR, MESH_TO_VOLUME, MULTIRES, REMESH, SCREW, SKIN, SOLIDIFY, SUBSURF, TRIANGULATE, VOLUME_TO_MESH, WELD, WIREFRAME, GREASE_PENCIL_ARRAY, GREASE_PENCIL_BUILD, GREASE_PENCIL_LENGTH, LINEART, GREASE_PENCIL_MIRROR, GREASE_PENCIL_MULTIPLY, GREASE_PENCIL_SIMPLIFY, GREASE_PENCIL_SUBDIV, GREASE_PENCIL_ENVELOPE, GREASE_PENCIL_OUTLINE, ARMATURE, CAST, CURVE, DISPLACE, HOOK, LAPLACIANDEFORM, LATTICE, MESH_DEFORM, SHRINKWRAP, SIMPLE_DEFORM, SMOOTH, CORRECTIVE_SMOOTH, LAPLACIANSMOOTH, SURFACE_DEFORM, WARP, WAVE, VOLUME_DISPLACE, GREASE_PENCIL_HOOK, GREASE_PENCIL_NOISE, GREASE_PENCIL_OFFSET, GREASE_PENCIL_SMOOTH, GREASE_PENCIL_THICKNESS, GREASE_PENCIL_LATTICE, GREASE_PENCIL_DASH, GREASE_PENCIL_ARMATURE, GREASE_PENCIL_SHRINKWRAP, CLOTH, COLLISION, DYNAMIC_PAINT, EXPLODE, FLUID, OCEAN, PARTICLE_INSTANCE, PARTICLE_SYSTEM, SOFT_BODY, SURFACE}  -- 
+  show_viewport: BOOLEAN  -- Display modifier in viewport
+  show_render: BOOLEAN  -- Use modifier during render
+  show_in_editmode: BOOLEAN  -- Display modifier in Edit mode
+  show_on_cage: BOOLEAN  -- Adjust edit cage to modifier result
+  show_expanded: BOOLEAN  -- Set modifier expanded in the user interface
+  is_active: BOOLEAN  -- The active modifier in the list
+  use_pin_to_last: BOOLEAN  -- Keep the modifier at the end of the list
+  is_override_data: BOOLEAN  -- In a local override object, whether this modifier comes from the linked reference object, or is local to the override
+  use_apply_on_spline: BOOLEAN  -- Apply this and all preceding deformation modifiers on splines' points rather than on filled curve/surface
+  execution_time: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Time in seconds that the modifier took to evaluate. This is only set on evaluated objects. If multiple modifiers run in parallel, execution time is not a reliable metric.
+  persistent_uid: INT default=0 range=[-2147483648,2147483647]  -- Uniquely identifies the modifier within the modifier stack that it is part of
+  solidify_mode: ENUM {EXTRUDE, NON_MANIFOLD}  -- Selects the used algorithm
+  thickness: FLOAT default=0.009999999776482582 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Thickness of the shell
+  thickness_clamp: FLOAT default=0.0 range=[0.0,100.0]  -- Offset clamp based on geometry scale
+  use_thickness_angle_clamp: BOOLEAN  -- Clamp thickness based on angles
+  thickness_vertex_group: FLOAT default=0.0 range=[0.0,1.0]  -- Thickness factor to use for zero vertex group influence
+  offset: FLOAT default=-1.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Offset the thickness from the center
+  edge_crease_inner: FLOAT default=0.0 range=[0.0,1.0]  -- Assign a crease to inner edges
+  edge_crease_outer: FLOAT default=0.0 range=[0.0,1.0]  -- Assign a crease to outer edges
+  edge_crease_rim: FLOAT default=0.0 range=[0.0,1.0]  -- Assign a crease to the edges making up the rim
+  material_offset: INT default=0 range=[-32768,32767]  -- Offset material index of generated faces
+  material_offset_rim: INT default=0 range=[-32768,32767]  -- Offset material index of generated rim faces
+  vertex_group: STRING  -- Vertex group name
+  shell_vertex_group: STRING  -- Vertex group that the generated shell geometry will be weighted to
+  rim_vertex_group: STRING  -- Vertex group that the generated rim geometry will be weighted to
+  use_rim: BOOLEAN  -- Create edge loops between the inner and outer surfaces on face edges (slow, disable when not needed)
+  use_even_offset: BOOLEAN  -- Maintain thickness by adjusting for sharp corners (slow, disable when not needed)
+  use_quality_normals: BOOLEAN  -- Calculate normals which result in more even thickness (slow, disable when not needed)
+  invert_vertex_group: BOOLEAN  -- Invert the vertex group influence
+  use_flat_faces: BOOLEAN  -- Make faces use the minimal vertex weight assigned to their vertices (ensures new faces remain parallel to their original ones, slow, disable when not needed)
+  use_flip_normals: BOOLEAN  -- Invert the face direction
+  use_rim_only: BOOLEAN  -- Only add the rim to the original data
+  nonmanifold_thickness_mode: ENUM {FIXED, EVEN, CONSTRAINTS}  -- Selects the used thickness algorithm
+  nonmanifold_boundary_mode: ENUM {NONE, ROUND, FLAT}  -- Selects the boundary adjustment algorithm
+  nonmanifold_merge_threshold: FLOAT default=9.999999747378752e-05 range=[0.0,1.0]  -- Distance within which degenerated geometry is merged
+  bevel_convex: FLOAT default=0.0 range=[-1.0,1.0]  -- Edge bevel weight to be added to outside edges
+
+=== Modifier[NODES] (NodesModifier) ===
+  name: STRING  -- Modifier name
+  type: ENUM {GREASE_PENCIL_VERTEX_WEIGHT_PROXIMITY, DATA_TRANSFER, MESH_CACHE, MESH_SEQUENCE_CACHE, NORMAL_EDIT, WEIGHTED_NORMAL, UV_PROJECT, UV_WARP, VERTEX_WEIGHT_EDIT, VERTEX_WEIGHT_MIX, VERTEX_WEIGHT_PROXIMITY, GREASE_PENCIL_COLOR, GREASE_PENCIL_TINT, GREASE_PENCIL_OPACITY, GREASE_PENCIL_VERTEX_WEIGHT_ANGLE, GREASE_PENCIL_TIME, GREASE_PENCIL_TEXTURE, ARRAY, BEVEL, BOOLEAN, BUILD, DECIMATE, EDGE_SPLIT, NODES, MASK, MIRROR, MESH_TO_VOLUME, MULTIRES, REMESH, SCREW, SKIN, SOLIDIFY, SUBSURF, TRIANGULATE, VOLUME_TO_MESH, WELD, WIREFRAME, GREASE_PENCIL_ARRAY, GREASE_PENCIL_BUILD, GREASE_PENCIL_LENGTH, LINEART, GREASE_PENCIL_MIRROR, GREASE_PENCIL_MULTIPLY, GREASE_PENCIL_SIMPLIFY, GREASE_PENCIL_SUBDIV, GREASE_PENCIL_ENVELOPE, GREASE_PENCIL_OUTLINE, ARMATURE, CAST, CURVE, DISPLACE, HOOK, LAPLACIANDEFORM, LATTICE, MESH_DEFORM, SHRINKWRAP, SIMPLE_DEFORM, SMOOTH, CORRECTIVE_SMOOTH, LAPLACIANSMOOTH, SURFACE_DEFORM, WARP, WAVE, VOLUME_DISPLACE, GREASE_PENCIL_HOOK, GREASE_PENCIL_NOISE, GREASE_PENCIL_OFFSET, GREASE_PENCIL_SMOOTH, GREASE_PENCIL_THICKNESS, GREASE_PENCIL_LATTICE, GREASE_PENCIL_DASH, GREASE_PENCIL_ARMATURE, GREASE_PENCIL_SHRINKWRAP, CLOTH, COLLISION, DYNAMIC_PAINT, EXPLODE, FLUID, OCEAN, PARTICLE_INSTANCE, PARTICLE_SYSTEM, SOFT_BODY, SURFACE}  -- 
+  show_viewport: BOOLEAN  -- Display modifier in viewport
+  show_render: BOOLEAN  -- Use modifier during render
+  show_in_editmode: BOOLEAN  -- Display modifier in Edit mode
+  show_on_cage: BOOLEAN  -- Adjust edit cage to modifier result
+  show_expanded: BOOLEAN  -- Set modifier expanded in the user interface
+  is_active: BOOLEAN  -- The active modifier in the list
+  use_pin_to_last: BOOLEAN  -- Keep the modifier at the end of the list
+  is_override_data: BOOLEAN  -- In a local override object, whether this modifier comes from the linked reference object, or is local to the override
+  use_apply_on_spline: BOOLEAN  -- Apply this and all preceding deformation modifiers on splines' points rather than on filled curve/surface
+  execution_time: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Time in seconds that the modifier took to evaluate. This is only set on evaluated objects. If multiple modifiers run in parallel, execution time is not a reliable metric.
+  persistent_uid: INT default=0 range=[-2147483648,2147483647]  -- Uniquely identifies the modifier within the modifier stack that it is part of
+  node_group: POINTER -> NodeTree  -- Node group that controls what this modifier does
+  bake_directory: STRING  -- Location on disk where the bake data is stored
+  bake_target: ENUM {PACKED, DISK}  -- Where to store the baked data
+  bakes: COLLECTION  -- All potential bakes, as defined by the assigned Geometry Nodes
+  show_group_selector: BOOLEAN  -- 
+  show_manage_panel: BOOLEAN  -- 
+  node_warnings: COLLECTION  -- 
+  open_output_attributes_panel: BOOLEAN  -- 
+  open_manage_panel: BOOLEAN  -- 
+  open_bake_panel: BOOLEAN  -- 
+  open_named_attributes_panel: BOOLEAN  -- 
+  open_bake_data_blocks_panel: BOOLEAN  -- 
+  open_warnings_panel: BOOLEAN  -- 
+  properties: POINTER -> NodesModifierProperties  -- 
+
+=== Modifier[SHRINKWRAP] (ShrinkwrapModifier) ===
+  # Shrink wrapping modifier to shrink wrap and object to a target
+  name: STRING  -- Modifier name
+  type: ENUM {GREASE_PENCIL_VERTEX_WEIGHT_PROXIMITY, DATA_TRANSFER, MESH_CACHE, MESH_SEQUENCE_CACHE, NORMAL_EDIT, WEIGHTED_NORMAL, UV_PROJECT, UV_WARP, VERTEX_WEIGHT_EDIT, VERTEX_WEIGHT_MIX, VERTEX_WEIGHT_PROXIMITY, GREASE_PENCIL_COLOR, GREASE_PENCIL_TINT, GREASE_PENCIL_OPACITY, GREASE_PENCIL_VERTEX_WEIGHT_ANGLE, GREASE_PENCIL_TIME, GREASE_PENCIL_TEXTURE, ARRAY, BEVEL, BOOLEAN, BUILD, DECIMATE, EDGE_SPLIT, NODES, MASK, MIRROR, MESH_TO_VOLUME, MULTIRES, REMESH, SCREW, SKIN, SOLIDIFY, SUBSURF, TRIANGULATE, VOLUME_TO_MESH, WELD, WIREFRAME, GREASE_PENCIL_ARRAY, GREASE_PENCIL_BUILD, GREASE_PENCIL_LENGTH, LINEART, GREASE_PENCIL_MIRROR, GREASE_PENCIL_MULTIPLY, GREASE_PENCIL_SIMPLIFY, GREASE_PENCIL_SUBDIV, GREASE_PENCIL_ENVELOPE, GREASE_PENCIL_OUTLINE, ARMATURE, CAST, CURVE, DISPLACE, HOOK, LAPLACIANDEFORM, LATTICE, MESH_DEFORM, SHRINKWRAP, SIMPLE_DEFORM, SMOOTH, CORRECTIVE_SMOOTH, LAPLACIANSMOOTH, SURFACE_DEFORM, WARP, WAVE, VOLUME_DISPLACE, GREASE_PENCIL_HOOK, GREASE_PENCIL_NOISE, GREASE_PENCIL_OFFSET, GREASE_PENCIL_SMOOTH, GREASE_PENCIL_THICKNESS, GREASE_PENCIL_LATTICE, GREASE_PENCIL_DASH, GREASE_PENCIL_ARMATURE, GREASE_PENCIL_SHRINKWRAP, CLOTH, COLLISION, DYNAMIC_PAINT, EXPLODE, FLUID, OCEAN, PARTICLE_INSTANCE, PARTICLE_SYSTEM, SOFT_BODY, SURFACE}  -- 
+  show_viewport: BOOLEAN  -- Display modifier in viewport
+  show_render: BOOLEAN  -- Use modifier during render
+  show_in_editmode: BOOLEAN  -- Display modifier in Edit mode
+  show_on_cage: BOOLEAN  -- Adjust edit cage to modifier result
+  show_expanded: BOOLEAN  -- Set modifier expanded in the user interface
+  is_active: BOOLEAN  -- The active modifier in the list
+  use_pin_to_last: BOOLEAN  -- Keep the modifier at the end of the list
+  is_override_data: BOOLEAN  -- In a local override object, whether this modifier comes from the linked reference object, or is local to the override
+  use_apply_on_spline: BOOLEAN  -- Apply this and all preceding deformation modifiers on splines' points rather than on filled curve/surface
+  execution_time: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Time in seconds that the modifier took to evaluate. This is only set on evaluated objects. If multiple modifiers run in parallel, execution time is not a reliable metric.
+  persistent_uid: INT default=0 range=[-2147483648,2147483647]  -- Uniquely identifies the modifier within the modifier stack that it is part of
+  wrap_method: ENUM {NEAREST_SURFACEPOINT, PROJECT, NEAREST_VERTEX, TARGET_PROJECT}  -- 
+  wrap_mode: ENUM {ON_SURFACE, INSIDE, OUTSIDE, OUTSIDE_SURFACE, ABOVE_SURFACE}  -- Select how vertices are constrained to the target surface
+  cull_face: ENUM {OFF, FRONT, BACK}  -- Stop vertices from projecting to a face on the target when facing towards/away
+  target: POINTER -> Object  -- Mesh target to shrink to
+  auxiliary_target: POINTER -> Object  -- Additional mesh target to shrink to
+  vertex_group: STRING  -- Vertex group name
+  offset: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Distance to keep from the target
+  project_limit: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- Limit the distance used for projection (zero disables)
+  use_project_x: BOOLEAN  -- 
+  use_project_y: BOOLEAN  -- 
+  use_project_z: BOOLEAN  -- 
+  subsurf_levels: INT default=0 range=[0,6]  -- Number of subdivisions that must be performed before extracting vertices' positions and normals
+  use_negative_direction: BOOLEAN  -- Allow vertices to move in the negative direction of axis
+  use_positive_direction: BOOLEAN  -- Allow vertices to move in the positive direction of axis
+  use_invert_cull: BOOLEAN  -- When projecting in the negative direction invert the face cull mode
+  invert_vertex_group: BOOLEAN  -- Invert vertex group influence
+
+=== Modifier[MULTIRES] (MultiresModifier) ===
+  # Multiresolution mesh modifier
+  name: STRING  -- Modifier name
+  type: ENUM {GREASE_PENCIL_VERTEX_WEIGHT_PROXIMITY, DATA_TRANSFER, MESH_CACHE, MESH_SEQUENCE_CACHE, NORMAL_EDIT, WEIGHTED_NORMAL, UV_PROJECT, UV_WARP, VERTEX_WEIGHT_EDIT, VERTEX_WEIGHT_MIX, VERTEX_WEIGHT_PROXIMITY, GREASE_PENCIL_COLOR, GREASE_PENCIL_TINT, GREASE_PENCIL_OPACITY, GREASE_PENCIL_VERTEX_WEIGHT_ANGLE, GREASE_PENCIL_TIME, GREASE_PENCIL_TEXTURE, ARRAY, BEVEL, BOOLEAN, BUILD, DECIMATE, EDGE_SPLIT, NODES, MASK, MIRROR, MESH_TO_VOLUME, MULTIRES, REMESH, SCREW, SKIN, SOLIDIFY, SUBSURF, TRIANGULATE, VOLUME_TO_MESH, WELD, WIREFRAME, GREASE_PENCIL_ARRAY, GREASE_PENCIL_BUILD, GREASE_PENCIL_LENGTH, LINEART, GREASE_PENCIL_MIRROR, GREASE_PENCIL_MULTIPLY, GREASE_PENCIL_SIMPLIFY, GREASE_PENCIL_SUBDIV, GREASE_PENCIL_ENVELOPE, GREASE_PENCIL_OUTLINE, ARMATURE, CAST, CURVE, DISPLACE, HOOK, LAPLACIANDEFORM, LATTICE, MESH_DEFORM, SHRINKWRAP, SIMPLE_DEFORM, SMOOTH, CORRECTIVE_SMOOTH, LAPLACIANSMOOTH, SURFACE_DEFORM, WARP, WAVE, VOLUME_DISPLACE, GREASE_PENCIL_HOOK, GREASE_PENCIL_NOISE, GREASE_PENCIL_OFFSET, GREASE_PENCIL_SMOOTH, GREASE_PENCIL_THICKNESS, GREASE_PENCIL_LATTICE, GREASE_PENCIL_DASH, GREASE_PENCIL_ARMATURE, GREASE_PENCIL_SHRINKWRAP, CLOTH, COLLISION, DYNAMIC_PAINT, EXPLODE, FLUID, OCEAN, PARTICLE_INSTANCE, PARTICLE_SYSTEM, SOFT_BODY, SURFACE}  -- 
+  show_viewport: BOOLEAN  -- Display modifier in viewport
+  show_render: BOOLEAN  -- Use modifier during render
+  show_in_editmode: BOOLEAN  -- Display modifier in Edit mode
+  show_on_cage: BOOLEAN  -- Adjust edit cage to modifier result
+  show_expanded: BOOLEAN  -- Set modifier expanded in the user interface
+  is_active: BOOLEAN  -- The active modifier in the list
+  use_pin_to_last: BOOLEAN  -- Keep the modifier at the end of the list
+  is_override_data: BOOLEAN  -- In a local override object, whether this modifier comes from the linked reference object, or is local to the override
+  use_apply_on_spline: BOOLEAN  -- Apply this and all preceding deformation modifiers on splines' points rather than on filled curve/surface
+  execution_time: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Time in seconds that the modifier took to evaluate. This is only set on evaluated objects. If multiple modifiers run in parallel, execution time is not a reliable metric.
+  persistent_uid: INT default=0 range=[-2147483648,2147483647]  -- Uniquely identifies the modifier within the modifier stack that it is part of
+  uv_smooth: ENUM {NONE, PRESERVE_CORNERS, PRESERVE_CORNERS_AND_JUNCTIONS, PRESERVE_CORNERS_JUNCTIONS_AND_CONCAVE, PRESERVE_BOUNDARIES, SMOOTH_ALL}  -- Controls how smoothing is applied to UVs
+  quality: INT default=4 range=[1,10]  -- Accuracy of vertex positions, lower value is faster but less precise
+  boundary_smooth: ENUM {PRESERVE_CORNERS, ALL}  -- Controls how open boundaries are smoothed
+  levels: INT default=0 range=[0,255]  -- Number of subdivisions to use in the viewport
+  sculpt_levels: INT default=0 range=[0,255]  -- Number of subdivisions to use in sculpt mode
+  render_levels: INT default=0 range=[0,255]  -- The subdivision level visible at render time
+  total_levels: INT default=0 range=[0,255]  -- Number of subdivisions for which displacements are stored
+  is_external: BOOLEAN  -- Store multires displacements outside the .blend file, to save memory
+  filepath: STRING  -- Path to external displacements file
+  show_only_control_edges: BOOLEAN  -- Skip drawing/rendering of interior subdivided edges
+  use_creases: BOOLEAN  -- Use mesh crease information to sharpen edges or corners
+  use_custom_normals: BOOLEAN  -- Interpolates existing custom normals to resulting mesh
+  use_sculpt_base_mesh: BOOLEAN  -- Make Sculpt Mode tools deform the base mesh while previewing the displacement of higher subdivision levels
+
+bpy.data.hair_curves: True
+
+=== Curves (Curves) ===
+  # Hair data-block for hair curves
+  name: STRING  -- Unique data-block ID name (within a same type and library)
+  name_full: STRING  -- Unique data-block ID name, including library one if any
+  id_type: ENUM {ACTION, ARMATURE, BRUSH, CACHEFILE, CAMERA, COLLECTION, CURVE, CURVES, FONT, GREASEPENCIL, GREASEPENCIL_V3, IMAGE, KEY, LATTICE, LIBRARY, LIGHT, LIGHT_PROBE, LINESTYLE, MASK, MATERIAL, MESH, META, MOVIECLIP, NODETREE, OBJECT, PAINTCURVE, PALETTE, PARTICLE, POINTCLOUD, SCENE, SCREEN, SOUND, SPEAKER, TEXT, TEXTURE, VOLUME, WINDOWMANAGER, WORKSPACE, WORLD}  -- Type identifier of this data-block
+  session_uid: INT default=0 range=[-2147483648,2147483647]  -- A session-wide unique identifier for the data block that remains the same across renames and internal reallocations, unchanged when reloading the file
+  deep_hash: STRING  -- Hash representing a unique version of a packed linked data and all of its dependencies
+  is_evaluated: BOOLEAN  -- Whether this ID is runtime-only, evaluated data-block, or actual data from .blend file
+  original: POINTER -> ID  -- Actual data-block from .blend file (Main database) that generated that evaluated one
+  users: INT default=0 range=[0,2147483647]  -- Number of times this data-block is referenced
+  use_fake_user: BOOLEAN  -- Save this data-block even if it has no users
+  use_extra_user: BOOLEAN  -- Indicates whether an extra user is set or not (mainly for internal/debug usages)
+  is_embedded_data: BOOLEAN  -- This data-block is not an independent one, but is actually a sub-data of another ID (typical example: root node trees or master collections)
+  is_linked_packed: BOOLEAN  -- This data-block is linked and packed into the .blend file
+  is_missing: BOOLEAN  -- This data-block is a place-holder for missing linked data (i.e. it is [an override of] a linked data that could not be found anymore)
+  is_runtime_data: BOOLEAN  -- This data-block is runtime data, i.e. it won't be saved in .blend file. Note that e.g. evaluated IDs are always runtime, so this value is only editable for data-blocks in Main data-base.
+  is_editable: BOOLEAN  -- This data-block is editable in the user interface. Linked data-blocks are not editable, except if they were loaded as editable assets.
+  tag: BOOLEAN  -- Tools can use this to tag data for their own purposes (initial state is undefined)
+  is_library_indirect: BOOLEAN  -- Is this ID block linked indirectly
+  library: POINTER -> Library  -- Library file the data-block is linked from
+  library_weak_reference: POINTER -> LibraryWeakReference  -- Weak reference to the data-block in a library .blend file this originated from. For re-use of already appended data and linked editable assets
+  asset_data: POINTER -> AssetMetaData  -- Additional data for an asset data-block
+  override_library: POINTER -> IDOverrideLibrary  -- Library override data
+  preview: POINTER -> ImagePreview  -- Preview image and icon of this data-block (always None if not supported for this type of data)
+  curves: COLLECTION  -- All curves in the data-block
+  points: COLLECTION  -- Control points of all curves
+  position_data: COLLECTION  -- 
+  curve_offset_data: COLLECTION  -- 
+  normals: COLLECTION  -- The curve normal value at each of the curve's control points
+  materials: COLLECTION  -- 
+  surface: POINTER -> Object  -- Mesh object that the curves can be attached to
+  surface_uv_map: STRING  -- The name of the attribute on the surface mesh used to define the attachment of each curve
+  use_mirror_x: BOOLEAN  -- Enable symmetry in the X axis
+  use_mirror_y: BOOLEAN  -- Enable symmetry in the Y axis
+  use_mirror_z: BOOLEAN  -- Enable symmetry in the Z axis
+  selection_domain: ENUM {POINT, CURVE}  -- 
+  use_sculpt_collision: BOOLEAN  -- Enable collision with the surface while sculpting
+  surface_collision_distance: FLOAT default=0.004999999888241291 range=[1.1920000275722487e-07,3.4028234663852886e+38]  -- Distance to keep the curves away from the surface
+  attributes: COLLECTION  -- Geometry attributes
+  color_attributes: COLLECTION  -- Geometry color attributes
+  animation_data: POINTER -> AnimData  -- Animation data for this data-block
+
+=== ParticleSettings (ParticleSettings) ===
+  # Particle settings, reusable by multiple particle systems
+  name: STRING  -- Unique data-block ID name (within a same type and library)
+  name_full: STRING  -- Unique data-block ID name, including library one if any
+  id_type: ENUM {ACTION, ARMATURE, BRUSH, CACHEFILE, CAMERA, COLLECTION, CURVE, CURVES, FONT, GREASEPENCIL, GREASEPENCIL_V3, IMAGE, KEY, LATTICE, LIBRARY, LIGHT, LIGHT_PROBE, LINESTYLE, MASK, MATERIAL, MESH, META, MOVIECLIP, NODETREE, OBJECT, PAINTCURVE, PALETTE, PARTICLE, POINTCLOUD, SCENE, SCREEN, SOUND, SPEAKER, TEXT, TEXTURE, VOLUME, WINDOWMANAGER, WORKSPACE, WORLD}  -- Type identifier of this data-block
+  session_uid: INT default=0 range=[-2147483648,2147483647]  -- A session-wide unique identifier for the data block that remains the same across renames and internal reallocations, unchanged when reloading the file
+  deep_hash: STRING  -- Hash representing a unique version of a packed linked data and all of its dependencies
+  is_evaluated: BOOLEAN  -- Whether this ID is runtime-only, evaluated data-block, or actual data from .blend file
+  original: POINTER -> ID  -- Actual data-block from .blend file (Main database) that generated that evaluated one
+  users: INT default=0 range=[0,2147483647]  -- Number of times this data-block is referenced
+  use_fake_user: BOOLEAN  -- Save this data-block even if it has no users
+  use_extra_user: BOOLEAN  -- Indicates whether an extra user is set or not (mainly for internal/debug usages)
+  is_embedded_data: BOOLEAN  -- This data-block is not an independent one, but is actually a sub-data of another ID (typical example: root node trees or master collections)
+  is_linked_packed: BOOLEAN  -- This data-block is linked and packed into the .blend file
+  is_missing: BOOLEAN  -- This data-block is a place-holder for missing linked data (i.e. it is [an override of] a linked data that could not be found anymore)
+  is_runtime_data: BOOLEAN  -- This data-block is runtime data, i.e. it won't be saved in .blend file. Note that e.g. evaluated IDs are always runtime, so this value is only editable for data-blocks in Main data-base.
+  is_editable: BOOLEAN  -- This data-block is editable in the user interface. Linked data-blocks are not editable, except if they were loaded as editable assets.
+  tag: BOOLEAN  -- Tools can use this to tag data for their own purposes (initial state is undefined)
+  is_library_indirect: BOOLEAN  -- Is this ID block linked indirectly
+  library: POINTER -> Library  -- Library file the data-block is linked from
+  library_weak_reference: POINTER -> LibraryWeakReference  -- Weak reference to the data-block in a library .blend file this originated from. For re-use of already appended data and linked editable assets
+  asset_data: POINTER -> AssetMetaData  -- Additional data for an asset data-block
+  override_library: POINTER -> IDOverrideLibrary  -- Library override data
+  preview: POINTER -> ImagePreview  -- Preview image and icon of this data-block (always None if not supported for this type of data)
+  texture_slots: COLLECTION  -- Texture slots defining the mapping and influence of textures
+  active_texture: POINTER -> Texture  -- Active texture slot being displayed
+  active_texture_index: INT default=0 range=[0,17]  -- Index of active texture slot
+  is_fluid: BOOLEAN  -- Particles were created by a fluid simulation
+  use_react_start_end: BOOLEAN  -- Give birth to unreacted particles eventually
+  use_react_multiple: BOOLEAN  -- React multiple times
+  use_regrow_hair: BOOLEAN  -- Regrow hair for each frame
+  show_unborn: BOOLEAN  -- Show particles before they are emitted
+  use_dead: BOOLEAN  -- Show particles after they have died
+  use_emit_random: BOOLEAN  -- Emit in random order of elements
+  use_even_distribution: BOOLEAN  -- Use even distribution from faces based on face areas or edge lengths
+  use_die_on_collision: BOOLEAN  -- Particles die when they collide with a deflector object
+  use_size_deflect: BOOLEAN  -- Use particle's size in deflection
+  use_rotations: BOOLEAN  -- Calculate particle rotations
+  use_dynamic_rotation: BOOLEAN  -- Particle rotations are affected by collisions and effectors
+  use_multiply_size_mass: BOOLEAN  -- Multiply mass by particle size
+  use_advanced_hair: BOOLEAN  -- Use full physics calculations for growing hair
+  lock_boids_to_surface: BOOLEAN  -- Constrain boids to a surface
+  use_hair_bspline: BOOLEAN  -- Interpolate hair using B-Splines
+  invert_grid: BOOLEAN  -- Invert what is considered object and what is not
+  hexagonal_grid: BOOLEAN  -- Create the grid in a hexagonal pattern
+  apply_effector_to_children: BOOLEAN  -- Apply effectors to children
+  create_long_hair_children: BOOLEAN  -- Calculate children that suit long hair well
+  apply_guide_to_children: BOOLEAN  -- 
+  use_self_effect: BOOLEAN  -- Particle effectors affect themselves
+  type: ENUM {EMITTER, HAIR}  -- Particle type
+  emit_from: ENUM {VERT, FACE, VOLUME}  -- Where to emit particles from
+  distribution: ENUM {JIT, RAND, GRID}  -- How to distribute particles on selected element
+  physics_type: ENUM {NO, NEWTON, KEYED, BOIDS, FLUID}  -- Particle physics type
+  rotation_mode: ENUM {NONE, NOR, NOR_TAN, VEL, GLOB_X, GLOB_Y, GLOB_Z, OB_X, OB_Y, OB_Z}  -- Particle orientation axis (does not affect Explode modifier's results)
+  angular_velocity_mode: ENUM {NONE, VELOCITY, HORIZONTAL, VERTICAL, GLOBAL_X, GLOBAL_Y, GLOBAL_Z, RAND}  -- What axis is used to change particle rotation with time
+  react_event: ENUM {DEATH, COLLIDE, NEAR}  -- The event of target particles to react on
+  show_guide_hairs: BOOLEAN  -- Show guide hairs
+  show_hair_grid: BOOLEAN  -- Show hair simulation grid
+  show_velocity: BOOLEAN  -- Show particle velocity
+  show_size: BOOLEAN  -- Show particle size
+  show_health: BOOLEAN  -- Display boid health
+  use_absolute_path_time: BOOLEAN  -- Path timing is in absolute frames
+  use_parent_particles: BOOLEAN  -- Render parent particles
+  show_number: BOOLEAN  -- Show particle number
+  use_collection_pick_random: BOOLEAN  -- Pick objects from collection randomly
+  use_collection_count: BOOLEAN  -- Use object multiple times in the same collection
+  use_global_instance: BOOLEAN  -- Use object's global coordinates for duplication
+  use_rotation_instance: BOOLEAN  -- Use object's rotation for duplication (global x-axis is aligned particle rotation axis)
+  use_scale_instance: BOOLEAN  -- Use object's scale for duplication
+  use_render_adaptive: BOOLEAN  -- Display steps of the particle path
+  use_velocity_length: BOOLEAN  -- Multiply line length by particle speed
+  use_whole_collection: BOOLEAN  -- Use whole collection at once
+  use_strand_primitive: BOOLEAN  -- Use the strand primitive for rendering
+  display_method: ENUM {NONE, RENDER, DOT, CIRC, CROSS, AXIS}  -- How particles are displayed in viewport
+  render_type: ENUM {NONE, HALO, LINE, PATH, OBJECT, COLLECTION}  -- How particles are rendered
+  display_color: ENUM {NONE, MATERIAL, VELOCITY, ACCELERATION}  -- Display additional particle data as a color
+  display_size: FLOAT default=0.10000000149011612 range=[0.0,1000.0]  -- Size of particles on viewport
+  child_type: ENUM {NONE, SIMPLE, INTERPOLATED}  -- Create child particles
+  display_step: INT default=2 range=[0,10]  -- How many steps paths are displayed with (power of 2)
+  render_step: INT default=3 range=[0,20]  -- How many steps paths are rendered with (power of 2)
+  hair_step: INT default=5 range=[2,32767]  -- Number of hair segments
+  bending_random: FLOAT default=0.0 range=[0.0,1.0]  -- Random stiffness of hairs
+  keys_step: INT default=5 range=[0,32767]  -- 
+  adaptive_angle: INT default=5 range=[0,45]  -- How many degrees path has to curve to make another render segment
+  adaptive_pixel: INT default=3 range=[0,50]  -- How many pixels path has to cover to make another render segment
+  display_percentage: INT default=100 range=[0,100]  -- Percentage of particles to display in 3D view
+  material: INT default=1 range=[1,32767]  -- Index of material slot used for rendering particles
+  material_slot: ENUM {DEFAULT}  -- Material slot used for rendering particles
+  integrator: ENUM {EULER, VERLET, MIDPOINT, RK4}  -- Algorithm used to calculate physics, from the fastest to the most stable and accurate: Midpoint, Euler, Verlet, RK4
+  kink: ENUM {NO, CURL, RADIAL, WAVE, BRAID, SPIRAL}  -- Type of periodic offset on the path
+  kink_axis: ENUM {X, Y, Z}  -- Which axis to use for offset
+  color_maximum: FLOAT default=1.0 range=[0.009999999776482582,100.0]  -- Maximum length of the particle color vector
+  frame_start: FLOAT default=1.0 range=[-1048574.0,1048574.0]  -- Frame number to start emitting particles
+  frame_end: FLOAT default=200.0 range=[-1048574.0,1048574.0]  -- Frame number to stop emitting particles
+  lifetime: FLOAT default=50.0 range=[1.0,1048574.0]  -- Life span of the particles
+  lifetime_random: FLOAT default=0.0 range=[0.0,1.0]  -- Give the particle life a random variation
+  time_tweak: FLOAT default=1.0 range=[0.0,100.0]  -- A multiplier for physics timestep (1.0 means one frame = 1/25 seconds)
+  timestep: FLOAT default=0.0 range=[9.999999747378752e-05,100.0]  -- The simulation timestep per frame (seconds per frame)
+  use_adaptive_subframes: BOOLEAN  -- Automatically set the number of subframes
+  subframes: INT default=0 range=[0,1000]  -- Subframes to simulate for improved stability and finer granularity simulations (dt = timestep / (subframes + 1))
+  courant_target: FLOAT default=0.20000000298023224 range=[9.999999747378752e-05,10.0]  -- The relative distance a particle can move before requiring more subframes (target Courant number); 0.01 to 0.3 is the recommended range
+  jitter_factor: FLOAT default=1.0 range=[0.0,2.0]  -- Amount of jitter applied to the sampling
+  effect_hair: FLOAT default=0.0 range=[0.0,1.0]  -- Hair stiffness for effectors
+  count: INT default=1000 range=[0,2147483647]  -- Total number of particles
+  userjit: INT default=0 range=[0,1000]  -- Emission locations per face (0 = automatic)
+  grid_resolution: INT default=10 range=[1,250]  -- The resolution of the particle grid
+  grid_random: FLOAT default=0.0 range=[0.0,1.0]  -- Add random offset to the grid locations
+  effector_amount: INT default=0 range=[0,10000]  -- How many particles are effectors (0 is all particles)
+  normal_factor: FLOAT default=1.0 range=[-1000.0,1000.0]  -- Let the surface normal give the particle a starting velocity
+  object_factor: FLOAT default=0.0 range=[-200.0,200.0]  -- Let the object give the particle a starting velocity
+  factor_random: FLOAT default=0.0 range=[0.0,200.0]  -- Give the starting velocity a random variation
+  particle_factor: FLOAT default=0.0 range=[-200.0,200.0]  -- Let the target particle give the particle a starting velocity
+  tangent_factor: FLOAT default=0.0 range=[-1000.0,1000.0]  -- Let the surface tangent give the particle a starting velocity
+  tangent_phase: FLOAT default=0.0 range=[-1.0,1.0]  -- Rotate the surface tangent
+  reactor_factor: FLOAT default=0.0 range=[-10.0,10.0]  -- Let the vector away from the target particle's location give the particle a starting velocity
+  object_align_factor: FLOAT default=[0.0, 0.0, 0.0] range=[-200.0,200.0]  -- Let the emitter object orientation give the particle a starting velocity
+  angular_velocity_factor: FLOAT default=0.0 range=[-200.0,200.0]  -- Angular velocity amount (in radians per second)
+  phase_factor: FLOAT default=0.0 range=[-1.0,1.0]  -- Rotation around the chosen orientation axis
+  rotation_factor_random: FLOAT default=0.0 range=[0.0,1.0]  -- Randomize particle orientation
+  phase_factor_random: FLOAT default=0.0 range=[0.0,2.0]  -- Randomize rotation around the chosen orientation axis
+  hair_length: FLOAT default=0.0 range=[0.0,1000.0]  -- Length of the hair
+  mass: FLOAT default=1.0 range=[9.99999993922529e-09,100000.0]  -- Mass of the particles
+  particle_size: FLOAT default=0.05000000074505806 range=[0.0010000000474974513,100000.0]  -- The size of the particles
+  size_random: FLOAT default=0.0 range=[0.0,1.0]  -- Give the particle size a random variation
+  collision_collection: POINTER -> Collection  -- Limit colliders to this collection
+  drag_factor: FLOAT default=0.0 range=[0.0,1.0]  -- Amount of air drag
+  brownian_factor: FLOAT default=0.0 range=[0.0,200.0]  -- Amount of random, erratic particle movement
+  damping: FLOAT default=0.0 range=[0.0,1.0]  -- Amount of damping
+  length_random: FLOAT default=0.0 range=[0.0,1.0]  -- Give path length a random variation
+  child_percent: INT default=10 range=[0,100000]  -- Number of children per parent
+  rendered_child_count: INT default=100 range=[0,100000]  -- Number of children per parent for rendering
+  virtual_parents: FLOAT default=0.0 range=[0.0,1.0]  -- Relative amount of virtual parents
+  child_size: FLOAT default=1.0 range=[0.0010000000474974513,100000.0]  -- A multiplier for the child particle size
+  child_size_random: FLOAT default=0.0 range=[0.0,1.0]  -- Random variation to the size of the child particles
+  child_radius: FLOAT default=0.20000000298023224 range=[0.0,100000.0]  -- Radius of children around parent
+  child_roundness: FLOAT default=0.0 range=[0.0,1.0]  -- Roundness of children around parent
+  clump_factor: FLOAT default=0.0 range=[-1.0,1.0]  -- Amount of clumping
+  clump_shape: FLOAT default=0.0 range=[-0.9990000128746033,0.9990000128746033]  -- Shape of clumping
+  use_clump_curve: BOOLEAN  -- Use a curve to define clump tapering
+  clump_curve: POINTER -> CurveMapping  -- Curve defining clump tapering
+  use_clump_noise: BOOLEAN  -- Create random clumps around the parent
+  clump_noise_size: FLOAT default=1.0 range=[9.999999747378752e-06,100000.0]  -- Size of clump noise
+  kink_amplitude: FLOAT default=0.20000000298023224 range=[-100000.0,100000.0]  -- The amplitude of the offset
+  kink_amplitude_clump: FLOAT default=1.0 range=[0.0,1.0]  -- How much clump affects kink amplitude
+  kink_amplitude_random: FLOAT default=0.0 range=[0.0,1.0]  -- Random variation of the amplitude
+  kink_frequency: FLOAT default=2.0 range=[-100000.0,100000.0]  -- The frequency of the offset (1/total length)
+  kink_shape: FLOAT default=0.0 range=[-0.9990000128746033,0.9990000128746033]  -- Adjust the offset to the beginning/end
+  kink_flat: FLOAT default=0.0 range=[0.0,1.0]  -- How flat the hairs are
+  kink_extra_steps: INT default=4 range=[1,2147483647]  -- Extra steps for resolution of special kink features
+  kink_axis_random: FLOAT default=0.0 range=[0.0,1.0]  -- Random variation of the orientation
+  roughness_1: FLOAT default=0.0 range=[0.0,100000.0]  -- Amount of location dependent roughness
+  roughness_1_size: FLOAT default=1.0 range=[0.009999999776482582,100000.0]  -- Size of location dependent roughness
+  roughness_2: FLOAT default=0.0 range=[0.0,100000.0]  -- Amount of random roughness
+  roughness_2_size: FLOAT default=1.0 range=[0.009999999776482582,100000.0]  -- Size of random roughness
+  roughness_2_threshold: FLOAT default=0.0 range=[0.0,1.0]  -- Amount of particles left untouched by random roughness
+  roughness_endpoint: FLOAT default=0.0 range=[0.0,100000.0]  -- Amount of endpoint roughness
+  roughness_end_shape: FLOAT default=1.0 range=[0.0,10.0]  -- Shape of endpoint roughness
+  use_roughness_curve: BOOLEAN  -- Use a curve to define roughness
+  roughness_curve: POINTER -> CurveMapping  -- Curve defining roughness
+  child_length: FLOAT default=1.0 range=[0.0,1.0]  -- Length of child paths
+  child_length_threshold: FLOAT default=0.0 range=[0.0,1.0]  -- Amount of particles left untouched by child path length
+  child_parting_factor: FLOAT default=0.0 range=[0.0,1.0]  -- Create parting in the children based on parent strands
+  child_parting_min: FLOAT default=0.0 range=[0.0,180.0]  -- Minimum root to tip angle (tip distance/root distance for long hair)
+  child_parting_max: FLOAT default=0.0 range=[0.0,180.0]  -- Maximum root to tip angle (tip distance/root distance for long hair)
+  branch_threshold: FLOAT default=0.0 range=[0.0,1.0]  -- Threshold of branching
+  line_length_tail: FLOAT default=0.0 range=[0.0,100000.0]  -- Length of the line's tail
+  line_length_head: FLOAT default=0.0 range=[0.0,100000.0]  -- Length of the line's head
+  path_start: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Starting time of path
+  path_end: FLOAT default=1.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- End time of path
+  trail_count: INT default=0 range=[1,100000]  -- Number of trail particles
+  keyed_loops: INT default=1 range=[1,10000]  -- Number of times the keys are looped
+  use_modifier_stack: BOOLEAN  -- Emit particles from mesh with modifiers applied (must use same subdivision surface level for viewport and render for correct results)
+  instance_collection: POINTER -> Collection  -- Show objects in this collection in place of particles
+  instance_weights: COLLECTION  -- Weights for all of the objects in the instance collection
+  active_instanceweight: POINTER -> ParticleDupliWeight  -- 
+  active_instanceweight_index: INT default=0 range=[0,2147483647]  -- 
+  instance_object: POINTER -> Object  -- Show this object in place of particles
+  boids: POINTER -> BoidSettings  -- 
+  fluid: POINTER -> SPHFluidSettings  -- 
+  effector_weights: POINTER -> EffectorWeights  -- 
+  animation_data: POINTER -> AnimData  -- Animation data for this data-block
+  force_field_1: POINTER -> FieldSettings  -- 
+  force_field_2: POINTER -> FieldSettings  -- 
+  twist: FLOAT default=0.0 range=[-100000.0,100000.0]  -- Number of turns around parent along the strand
+  use_twist_curve: BOOLEAN  -- Use a curve to define twist
+  twist_curve: POINTER -> CurveMapping  -- Curve defining twist
+  use_close_tip: BOOLEAN  -- Set tip radius to zero
+  shape: FLOAT default=0.0 range=[-1.0,1.0]  -- Strand shape parameter
+  root_radius: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Strand diameter width at the root
+  tip_radius: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- Strand diameter width at the tip
+  radius_scale: FLOAT default=0.009999999776482582 range=[0.0,3.4028234663852886e+38]  -- Multiplier of diameter properties

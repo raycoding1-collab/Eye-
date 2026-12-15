@@ -1,0 +1,260 @@
+Blender 5.3.1 build 6dba84d904e6 2026-12-08
+
+=== scene.cycles (CyclesRenderSettings) ===
+  name: STRING  -- Unique name used in the code and scripting, can be re-defined in Python sub-classes if needed
+  device: ENUM {CPU, GPU}  -- Device to use for rendering
+  shading_system: BOOLEAN  -- Use Open Shading Language
+  preview_pause: BOOLEAN  -- Deprecated, this has no effect anymore. Use RegionView3D.pause_render instead
+  use_denoising: BOOLEAN  -- Denoise the rendered image
+  denoiser: ENUM {}  -- Denoise the image with the selected denoiser. For denoising the image after rendering
+  denoising_prefilter: ENUM {NONE, FAST, ACCURATE}  -- Prefilter noisy guiding (albedo and normal) passes to improve denoising quality when using OpenImageDenoise
+  denoising_quality: ENUM {HIGH, BALANCED, FAST}  -- Overall denoising quality when using OpenImageDenoise
+  denoising_input_passes: ENUM {RGB, RGB_ALBEDO, RGB_ALBEDO_NORMAL}  -- Passes used by the denoiser to distinguish noise from shader and geometry detail
+  denoising_use_gpu: BOOLEAN  -- Perform denoising on GPU devices configured in the system tab in the user preferences. This is significantly faster than on CPU, but requires additional GPU memory. When large scenes need more GPU memory, this option can be disabled
+  use_preview_denoising: BOOLEAN  -- Denoise the image in the 3D viewport
+  preview_denoiser: ENUM {}  -- Denoise the image after each preview update with the selected denoiser
+  preview_denoising_prefilter: ENUM {NONE, FAST, ACCURATE}  -- Prefilter noisy guiding (albedo and normal) passes to improve denoising quality when using OpenImageDenoise
+  preview_denoising_quality: ENUM {HIGH, BALANCED, FAST}  -- Overall denoising quality when using OpenImageDenoise
+  preview_denoising_input_passes: ENUM {RGB, RGB_ALBEDO, RGB_ALBEDO_NORMAL}  -- Passes used by the denoiser to distinguish noise from shader and geometry detail
+  preview_denoising_start_sample: INT default=1 range=[0,16777216]  -- Sample to start denoising the preview at
+  preview_denoising_use_gpu: BOOLEAN  -- Perform denoising on GPU devices configured in the system tab in the user preferences. This is significantly faster than on CPU, but requires additional GPU memory. When large scenes need more GPU memory, this option can be disabled
+  preview_denoising_upscale_quality: ENUM {NONE, QUALITY, BALANCED, PERFORMANCE, ULTRA_PERFORMANCE}  -- Overall upscale factor and denoising quality when using DLSS
+  samples: INT default=4096 range=[1,16777216]  -- Number of samples to render for each pixel
+  preview_samples: INT default=1024 range=[0,16777216]  -- Number of samples to render in the viewport, unlimited if 0
+  use_sample_subset: BOOLEAN  -- Render a subset of the specified max samples. Typically used for distributed rendering across multiple devices
+  sample_offset: INT default=0 range=[0,16777216]  -- 0-based index of sample to start rendering from
+  sample_subset_length: INT default=2048 range=[1,16777216]  -- The number of samples to render in this subset
+  time_limit: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- Limit the render time (excluding synchronization time). Zero disables the limit
+  sampling_pattern: ENUM {}  -- Random sampling pattern used by the integrator
+  scrambling_distance: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Reduce randomization between pixels to improve GPU rendering performance, at the cost of possible rendering artifacts if set too low
+  preview_scrambling_distance: BOOLEAN  -- Uses the Scrambling Distance value for the viewport. Faster but may flicker
+  auto_scrambling_distance: BOOLEAN  -- Automatically reduce the randomization between pixels to improve GPU rendering performance, at the cost of possible rendering artifacts
+  use_layer_samples: ENUM {USE, BOUNDED, IGNORE}  -- How to use per view layer sample settings
+  light_sampling_threshold: FLOAT default=0.009999999776482582 range=[0.0,1.0]  -- Probabilistically terminate light samples when the light contribution is below this threshold (more noise but faster rendering). Zero disables the test and never ignores lights
+  use_adaptive_sampling: BOOLEAN  -- Automatically reduce the number of samples per pixel based on estimated noise level
+  adaptive_threshold: FLOAT default=0.009999999776482582 range=[0.0,1.0]  -- Noise level step to stop sampling at, lower values reduce noise at the cost of render time. Zero for automatic setting based on number of AA samples
+  adaptive_min_samples: INT default=0 range=[0,4096]  -- Minimum AA samples for adaptive sampling, to discover noisy features before stopping sampling. Zero for automatic setting based on noise threshold
+  use_preview_adaptive_sampling: BOOLEAN  -- Automatically reduce the number of samples per pixel based on estimated noise level, for viewport renders
+  preview_adaptive_threshold: FLOAT default=0.10000000149011612 range=[0.0,1.0]  -- Noise level step to stop sampling at, lower values reduce noise at the cost of render time. Zero for automatic setting based on number of AA samples, for viewport renders
+  preview_adaptive_min_samples: INT default=0 range=[0,4096]  -- Minimum AA samples for adaptive sampling, to discover noisy features before stopping sampling. Zero for automatic setting based on noise threshold, for viewport renders
+  direct_light_sampling_type: ENUM {MULTIPLE_IMPORTANCE_SAMPLING, FORWARD_PATH_TRACING, NEXT_EVENT_ESTIMATION}  -- The type of strategy used for sampling direct light contributions
+  use_light_tree: BOOLEAN  -- Sample multiple lights more efficiently based on estimated contribution at every shading point
+  min_light_bounces: INT default=0 range=[0,1024]  -- Minimum number of light bounces. Setting this higher reduces noise in the first bounces, but can also be less efficient for more complex geometry like curves and volumes
+  min_transparent_bounces: INT default=0 range=[0,1024]  -- Minimum number of transparent bounces. Setting this higher reduces noise in the first bounces, but can also be less efficient for more complex geometry like curves and volumes
+  caustics_reflective: BOOLEAN  -- Use reflective caustics, resulting in a brighter image (more noise but added realism)
+  caustics_refractive: BOOLEAN  -- Use refractive caustics, resulting in a brighter image (more noise but added realism)
+  blur_glossy: FLOAT default=1.0 range=[0.0,10.0]  -- Adaptively blur glossy shaders and image textures after blurry bounces, to reduce noise and improve texture cache efficiency at the cost of accuracy. Lower this value to render caustics
+  use_guiding: BOOLEAN  -- Use path guiding for sampling paths. Path guiding incrementally learns the light distribution of the scene and guides path into directions with high direct and indirect light contributions
+  use_deterministic_guiding: BOOLEAN  -- Makes path guiding deterministic which means renderings will be reproducible with the same pixel values every time. This feature slows down training
+  guiding_distribution_type: ENUM {PARALLAX_AWARE_VMM, DIRECTIONAL_QUAD_TREE, VMM}  -- Type of representation for the guiding distribution
+  guiding_directional_sampling_type: ENUM {MIS, RIS, ROUGHNESS}  -- Type of the directional sampling used for guiding
+  use_surface_guiding: BOOLEAN  -- Use guiding when sampling directions on a surface
+  surface_guiding_probability: FLOAT default=0.5 range=[0.0,1.0]  -- The probability of guiding a direction on a surface
+  use_volume_guiding: BOOLEAN  -- Use guiding when sampling directions inside a volume
+  guiding_training_samples: INT default=128 range=[0,2147483647]  -- The maximum number of samples used for training path guiding. Higher samples lead to more accurate guiding, however may also unnecessarily slow down rendering once guiding is accurate enough. A value of 0 will continue training until the last sample
+  volume_guiding_probability: FLOAT default=0.5 range=[0.0,1.0]  -- The probability of guiding a direction inside a volume
+  use_guiding_direct_light: BOOLEAN  -- Consider the contribution of directly visible light sources during guiding
+  use_guiding_mis_weights: BOOLEAN  -- Use the MIS weight to weight the contribution of directly visible light sources during guiding
+  guiding_roughness_threshold: FLOAT default=0.05000000074505806 range=[0.0,1.0]  -- The minimal roughness value of a material to apply guiding
+  max_bounces: INT default=12 range=[0,1024]  -- Total maximum number of bounces
+  diffuse_bounces: INT default=4 range=[0,1024]  -- Maximum number of diffuse reflection bounces, bounded by total maximum
+  glossy_bounces: INT default=4 range=[0,1024]  -- Maximum number of glossy reflection bounces, bounded by total maximum
+  transmission_bounces: INT default=12 range=[0,1024]  -- Maximum number of transmission bounces, bounded by total maximum
+  volume_bounces: INT default=0 range=[0,1024]  -- Maximum number of volumetric scattering events
+  transparent_max_bounces: INT default=8 range=[0,1024]  -- Maximum number of transparent bounces. This is independent of maximum number of other bounces
+  volume_step_rate: FLOAT default=1.0 range=[0.009999999776482582,100.0]  -- Globally adjust detail for volume rendering, on top of automatically estimated step size. Higher values reduce render time, lower values render with more detail
+  volume_preview_step_rate: FLOAT default=1.0 range=[0.009999999776482582,100.0]  -- Globally adjust detail for volume rendering, on top of automatically estimated step size. Higher values reduce render time, lower values render with more detail
+  volume_max_steps: INT default=1024 range=[2,65536]  -- Maximum number of steps through the volume before giving up, to avoid extremely long render times with big objects or small step sizes
+  volume_biased: BOOLEAN  -- Default volume rendering uses null scattering, which is unbiased and has less artifacts, but could be noisier. Biased option uses ray marching, with controls for steps size and max steps
+  dicing_rate: FLOAT default=1.0 range=[0.10000000149011612,1000.0]  -- Multiplier for per object adaptive subdivision size
+  preview_dicing_rate: FLOAT default=8.0 range=[0.10000000149011612,1000.0]  -- Multiplier for per object adaptive subdivision size in the viewport
+  max_subdivisions: INT default=12 range=[0,16]  -- Stop subdividing when this level is reached even if the dicing rate would produce finer tessellation
+  dicing_camera: POINTER -> Object  -- Camera to use as reference point when subdividing geometry, useful to avoid crawling artifacts in animations when the scene camera is moving
+  offscreen_dicing_scale: FLOAT default=4.0 range=[1.0,3.4028234663852886e+38]  -- Multiplier for dicing rate of geometry outside of the camera view. The dicing rate of objects is gradually increased the further they are outside the camera view. Lower values provide higher quality reflections and shadows for off screen objects, while higher values use less memory
+  film_exposure: FLOAT default=1.0 range=[0.0,4294967296.0]  -- Image brightness scale
+  film_transparent_glass: BOOLEAN  -- Render transmissive surfaces as transparent, for compositing glass over another background
+  film_transparent_roughness: FLOAT default=0.10000000149011612 range=[0.0,1.0]  -- For transparent transmission, keep surfaces with roughness above the threshold opaque
+  pixel_filter_type: ENUM {BOX, GAUSSIAN, BLACKMAN_HARRIS}  -- Pixel filter type
+  filter_width: FLOAT default=1.5 range=[0.009999999776482582,10.0]  -- Pixel filter width
+  use_pixel_jitter: BOOLEAN  -- 
+  seed: INT default=0 range=[0,2147483647]  -- Seed value for integrator to get different noise patterns
+  use_animated_seed: BOOLEAN  -- Use different seed values (and hence noise patterns) at different frames
+  sample_clamp_direct: FLOAT default=0.0 range=[0.0,100000000.0]  -- If non-zero, the maximum value for a direct sample, higher values will be scaled down to avoid too much noise and slow convergence at the cost of accuracy
+  sample_clamp_indirect: FLOAT default=10.0 range=[0.0,100000000.0]  -- If non-zero, the maximum value for an indirect sample, higher values will be scaled down to avoid too much noise and slow convergence at the cost of accuracy
+  debug_bvh_type: ENUM {DYNAMIC_BVH, STATIC_BVH}  -- Choose between faster updates, or faster render
+  debug_use_spatial_splits: BOOLEAN  -- Use BVH spatial splits: longer builder time, faster render
+  debug_use_hair_bvh: BOOLEAN  -- Use special type BVH optimized for curves (uses more ram but renders faster)
+  debug_use_compact_bvh: BOOLEAN  -- Use compact BVH structure (uses less ram but renders slower)
+  debug_bvh_time_steps: INT default=0 range=[0,16]  -- Split BVH primitives by this number of time steps to speed up render time in cost of memory
+  bake_type: ENUM {COMBINED, AO, SHADOW, POSITION, NORMAL, UV, ROUGHNESS, EMIT, ENVIRONMENT, DIFFUSE, GLOSSY, TRANSMISSION}  -- Type of pass to bake
+  use_camera_cull: BOOLEAN  -- Allow objects to be culled based on the camera frustum
+  camera_cull_margin: FLOAT default=0.10000000149011612 range=[0.0,5.0]  -- Margin for the camera space culling
+  use_distance_cull: BOOLEAN  -- Allow objects to be culled based on the distance from camera
+  distance_cull_margin: FLOAT default=50.0 range=[0.0,3.4028234663852886e+38]  -- Cull objects which are further away from camera than this distance
+  rolling_shutter_type: ENUM {NONE, TOP}  -- Type of rolling shutter effect matching CMOS-based cameras
+  rolling_shutter_duration: FLOAT default=0.10000000149011612 range=[0.0,1.0]  -- Scanline "exposure" time for the rolling shutter effect
+  texture_resolution: FLOAT default=1.0 range=[9.999999747378752e-06,1.0]  -- Scale factor for texture resolution used by viewport rendering
+  texture_resolution_render: FLOAT default=1.0 range=[9.999999747378752e-06,1.0]  -- Scale factor for texture resolution used by final rendering
+  texture_limit: ENUM {OFF, 128, 256, 512, 1024, 2048, 4096, 8192}  -- Limit texture size used by viewport rendering
+  texture_limit_render: ENUM {OFF, 128, 256, 512, 1024, 2048, 4096, 8192}  -- Limit texture size used by final rendering
+  use_fast_gi: BOOLEAN  -- Approximate diffuse indirect light with background tinted ambient occlusion. This provides fast alternative to full global illumination, for interactive viewport rendering or final renders with reduced quality
+  fast_gi_method: ENUM {REPLACE, ADD}  -- Fast GI approximation method
+  ao_bounces: INT default=1 range=[0,1024]  -- After this number of light bounces, use approximate global illumination. 0 disables this feature
+  ao_bounces_render: INT default=1 range=[0,1024]  -- After this number of light bounces, use approximate global illumination. 0 disables this feature
+  use_auto_tile: BOOLEAN  -- Deprecated, tiling is always enabled
+  tile_size: INT default=2048 range=[8,8192]  -- Render high resolution images in tiles of this size, to reduce memory usage. Tiles are cached to disk while rendering to save memory
+  debug_use_cpu_avx2: BOOLEAN  -- 
+  debug_use_cpu_sse42: BOOLEAN  -- 
+  debug_bvh_layout: ENUM {BVH2, EMBREE}  -- 
+  debug_use_cuda_adaptive_compile: BOOLEAN  -- Compile the Cycles GPU kernel with only the feature set required for the current scene
+  debug_use_optix_debug: BOOLEAN  -- Load OptiX module in debug mode: lower logging verbosity level, enable validations, and lower optimization level
+  debug_use_hip_adaptive_compile: BOOLEAN  -- Compile the Cycles GPU kernel with only the feature set required for the current scene
+  debug_use_metal_adaptive_compile: BOOLEAN  -- Compile the Cycles GPU kernel with only the feature set required for the current scene
+  debug_use_texture_cache_eviction: BOOLEAN  -- Evict unused tiles from the texture cache to free up memory
+  debug_texture_cache_preserve_unused: INT default=0 range=[0,2147483647]  -- Preserve unused texture cache data, up to this amount of memory
+  name: STRING  -- Unique name used in the code and scripting
+
+=== scene.render (RenderSettings) ===
+  # Rendering settings for a Scene data-block
+  image_settings: POINTER -> ImageFormatSettings  -- 
+  resolution_x: INT default=1920 range=[4,65536]  -- Number of horizontal pixels in the rendered image
+  resolution_y: INT default=1080 range=[4,65536]  -- Number of vertical pixels in the rendered image
+  resolution_percentage: INT default=100 range=[1,32767]  -- Percentage scale for render resolution
+  preview_pixel_size: ENUM {AUTO, 1, 2, 4, 8}  -- Pixel size for viewport rendering
+  pixel_aspect_x: FLOAT default=1.0 range=[1.0,200.0]  -- Horizontal aspect ratio - for anamorphic or non-square pixel output
+  pixel_aspect_y: FLOAT default=1.0 range=[1.0,200.0]  -- Vertical aspect ratio - for anamorphic or non-square pixel output
+  ppm_factor: FLOAT default=72.0 range=[9.999999747378752e-06,1000000.0]  -- The pixel density meta-data written to supported image formats. This value is multiplied by the PPM-base which defines the unit (typically inches or meters)
+  ppm_base: FLOAT default=0.02539999969303608 range=[9.999999747378752e-06,1000000.0]  -- The base unit for pixels per meter.
+  ffmpeg: POINTER -> FFmpegSettings  -- FFmpeg related settings for the scene
+  fps: INT default=24 range=[1,32767]  -- Framerate, expressed in frames per second
+  fps_base: FLOAT default=1.0 range=[9.999999747378752e-06,1000000.0]  -- Framerate base
+  frame_map_old: INT default=100 range=[1,900]  -- Old mapping value in frames
+  frame_map_new: INT default=100 range=[1,900]  -- How many frames the Map Old will last
+  dither_intensity: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Amount of dithering noise added to the rendered image to break up banding
+  filter_size: FLOAT default=1.5 range=[0.0,500.0]  -- Width over which the reconstruction filter combines samples
+  film_transparent: BOOLEAN  -- World background is transparent, for compositing the render over another background
+  use_freestyle: BOOLEAN  -- Draw stylized strokes using Freestyle
+  threads: INT default=1 range=[1,1024]  -- Maximum number of CPU cores to use simultaneously while rendering (for multi-core/CPU systems)
+  threads_mode: ENUM {AUTO, FIXED}  -- Determine the amount of render threads used
+  use_motion_blur: BOOLEAN  -- Use multi-sampled 3D scene motion blur
+  motion_blur_shutter: FLOAT default=0.5 range=[0.0,3.4028234663852886e+38]  -- Time taken in frames between shutter open and close
+  motion_blur_position: ENUM {START, CENTER, END}  -- Offset for the shutter's time interval, allows to change the motion blur trails
+  motion_blur_shutter_curve: POINTER -> CurveMapping  -- Curve defining the shutter's openness over time
+  hair_type: ENUM {STRAND, STRIP, CYLINDER}  -- Curves shape type
+  hair_subdiv: INT default=0 range=[0,3]  -- Additional subdivision along the curves
+  use_high_quality_normals: BOOLEAN  -- Use high quality tangent space at the cost of lower performance
+  anisotropic_filter: ENUM {FILTER_0, FILTER_2, FILTER_4, FILTER_8, FILTER_16}  -- Quality of anisotropic filtering in materials
+  use_border: BOOLEAN  -- Render a user-defined render region, within the frame size
+  border_min_x: FLOAT default=0.0 range=[0.0,1.0]  -- Minimum X value for the render region
+  border_min_y: FLOAT default=0.0 range=[0.0,1.0]  -- Minimum Y value for the render region
+  border_max_x: FLOAT default=1.0 range=[0.0,1.0]  -- Maximum X value for the render region
+  border_max_y: FLOAT default=1.0 range=[0.0,1.0]  -- Maximum Y value for the render region
+  use_crop_to_border: BOOLEAN  -- Crop the rendered frame to the defined render region size
+  use_placeholder: BOOLEAN  -- Create empty placeholder files while rendering frames (similar to Unix 'touch')
+  use_overwrite: BOOLEAN  -- Overwrite existing files while rendering
+  save_output: BOOLEAN  -- Write frames to disk for animation renders
+  use_compositing: BOOLEAN  -- Process the render result through the compositing pipeline, if a compositing node group is assigned to the scene
+  use_sequencer: BOOLEAN  -- Process the render (and composited) result through the video sequence editor pipeline, if sequencer strips exist
+  use_file_extension: BOOLEAN  -- Add the file format extensions to the rendered file name (eg: filename + .jpg)
+  file_extension: STRING  -- The file extension used for saving renders
+  is_movie_format: BOOLEAN  -- When true the format is a movie
+  use_lock_interface: BOOLEAN  -- Lock interface during rendering in favor of giving more memory to the renderer
+  filepath: STRING  -- Directory/name to save animations, # characters define the position and padding of frame numbers
+  use_render_cache: BOOLEAN  -- Save render cache to EXR files (useful for heavy compositing, Note: affects indirectly rendered scenes)
+  use_stamp_time: BOOLEAN  -- Include the rendered frame timecode as HH:MM:SS.FF in image metadata
+  use_stamp_date: BOOLEAN  -- Include the current date in image/video metadata
+  use_stamp_frame: BOOLEAN  -- Include the frame number in image metadata
+  use_stamp_frame_range: BOOLEAN  -- Include the rendered frame range in image/video metadata
+  use_stamp_camera: BOOLEAN  -- Include the name of the active camera in image metadata
+  use_stamp_lens: BOOLEAN  -- Include the active camera's lens in image metadata
+  use_stamp_scene: BOOLEAN  -- Include the name of the active scene in image/video metadata
+  use_stamp_note: BOOLEAN  -- Include a custom note in image/video metadata
+  use_stamp_marker: BOOLEAN  -- Include the name of the last marker in image metadata
+  use_stamp_filename: BOOLEAN  -- Include the .blend filename in image/video metadata
+  use_stamp_sequencer_strip: BOOLEAN  -- Include the name of the foreground sequence strip in image metadata
+  use_stamp_render_time: BOOLEAN  -- Include the render time in image metadata
+  stamp_note_text: STRING  -- Custom text to appear in the stamp note
+  use_stamp: BOOLEAN  -- Render the stamp info text in the rendered image
+  use_stamp_labels: BOOLEAN  -- Display stamp labels ("Camera" in front of camera name, etc.)
+  metadata_input: ENUM {SCENE, STRIPS}  -- Where to take the metadata from
+  use_stamp_memory: BOOLEAN  -- Include the peak memory usage in image metadata
+  use_stamp_hostname: BOOLEAN  -- Include the hostname of the machine that rendered the frame
+  stamp_font_size: INT default=12 range=[8,64]  -- Size of the font used when rendering stamp text
+  stamp_foreground: FLOAT default=[0.800000011920929, 0.800000011920929, 0.800000011920929, 1.0] range=[0.0,1.0]  -- Color to use for stamp text
+  stamp_background: FLOAT default=[0.0, 0.0, 0.0, 0.25] range=[0.0,1.0]  -- Color to use behind stamp text
+  sequencer_gl_preview: ENUM {WIREFRAME, SOLID, MATERIAL, RENDERED}  -- Display method used in the sequencer view
+  use_sequencer_override_scene_strip: BOOLEAN  -- Use Workbench render and world settings from the sequencer scene, instead of each strip's scene
+  use_single_layer: BOOLEAN  -- Only render the active layer. Only affects rendering from the interface, ignored for rendering from command line.
+  views: COLLECTION  -- 
+  stereo_views: COLLECTION  -- 
+  use_multiview: BOOLEAN  -- Use multiple views in the scene
+  views_format: ENUM {STEREO_3D, MULTIVIEW}  -- 
+  engine: ENUM {BLENDER_EEVEE}  -- Engine to use for rendering
+  has_multiple_engines: BOOLEAN  -- More than one rendering engine is available
+  use_spherical_stereo: BOOLEAN  -- Active render engine supports spherical stereo rendering
+  use_simplify: BOOLEAN  -- Enable simplification of scene for quicker preview renders
+  simplify_subdivision: INT default=6 range=[0,32767]  -- Global maximum subdivision level
+  simplify_child_particles: FLOAT default=1.0 range=[0.0,1.0]  -- Global child particles percentage
+  simplify_subdivision_render: INT default=0 range=[0,32767]  -- Global maximum subdivision level during rendering
+  simplify_child_particles_render: FLOAT default=0.0 range=[0.0,1.0]  -- Global child particles percentage during rendering
+  simplify_volumes: FLOAT default=1.0 range=[0.0,1.0]  -- Resolution percentage of volume objects in viewport
+  use_simplify_normals: BOOLEAN  -- Skip computing custom normals and face corner normals for displaying meshes in the viewport
+  use_texture_cache: BOOLEAN  -- Load texture tiles at appropriate resolution on demand to reduce memory usage. This avoids loading all textures into memory, at the cost of extra disk space and some performance
+  use_auto_generate_texture_cache: BOOLEAN  -- Automatically create tx files from image files when rendering, if the files do not exist or are outdated. The path to store the texture cache files is configured in the preferences
+  simplify_gpencil: BOOLEAN  -- Simplify Grease Pencil drawing
+  simplify_gpencil_onplay: BOOLEAN  -- Simplify Grease Pencil only during animation playback
+  simplify_gpencil_antialiasing: BOOLEAN  -- Use Antialiasing to smooth stroke edges
+  simplify_gpencil_view_fill: BOOLEAN  -- Display fill strokes in the viewport
+  simplify_gpencil_modifier: BOOLEAN  -- Display modifiers
+  simplify_gpencil_shader_fx: BOOLEAN  -- Display Shader Effects
+  simplify_gpencil_tint: BOOLEAN  -- Display layer tint
+  use_persistent_data: BOOLEAN  -- Keep render data around for faster re-renders and animation renders, at the cost of increased memory usage
+  line_thickness_mode: ENUM {ABSOLUTE, RELATIVE}  -- Line thickness mode for Freestyle line drawing
+  line_thickness: FLOAT default=1.0 range=[0.0,10000.0]  -- Line thickness in pixels
+  bake: POINTER -> BakeSettings  -- 
+  compositor_device: ENUM {CPU, GPU}  -- Set how compositing is executed
+  use_compositor_frames_cache: BOOLEAN  -- Cache the result of the interactive compositor across frames
+  compositor_precision: ENUM {AUTO, FULL}  -- The precision of compositor intermediate result
+  compositor_denoise_device: ENUM {AUTO, CPU, GPU}  -- The device to use to process the denoise nodes in the compositor
+  compositor_denoise_preview_quality: ENUM {HIGH, BALANCED, FAST}  -- The quality used by denoise nodes during viewport and interactive compositing if the nodes' quality option is set to Follow Scene
+  compositor_denoise_final_quality: ENUM {HIGH, BALANCED, FAST}  -- The quality used by denoise nodes during the compositing of final renders if the nodes' quality option is set to Follow Scene
+
+=== scene.view_settings (ColorManagedViewSettings) ===
+  # Color management settings used for displaying images on the display
+  look: ENUM {NONE}  -- Additional transform applied before view transform for artistic needs
+  view_transform: ENUM {NONE}  -- View used when converting image to a display space
+  exposure: FLOAT default=0.0 range=[-32.0,32.0]  -- Exposure (stops) applied before display transform, multiplying by 2^exposure
+  gamma: FLOAT default=1.0 range=[0.0,5.0]  -- Additional gamma encoding after display transform, for output with custom gamma
+  curve_mapping: POINTER -> CurveMapping  -- Color curve mapping applied before display transform
+  use_curve_mapping: BOOLEAN  -- Use RGB curved for pre-display transformation
+  use_white_balance: BOOLEAN  -- Perform chromatic adaption from a different white point
+  white_balance_temperature: FLOAT default=6500.0 range=[1800.0,100000.0]  -- Color temperature of the scene's white point
+  white_balance_tint: FLOAT default=10.0 range=[-500.0,500.0]  -- Color tint of the scene's white point (the default of 10 matches daylight)
+  white_balance_whitepoint: FLOAT default=[0.0, 0.0, 0.0] range=[0.0,3.4028234663852886e+38]  -- The color which gets mapped to white (automatically converted to/from temperature and tint)
+  is_hdr: BOOLEAN  -- The display and view transform supports high dynamic range colors
+  support_emulation: BOOLEAN  -- The display and view transform supports automatic emulation for another display device, using the display color spaces mechanism in OpenColorIO v2 configurations
+
+=== scene.display_settings (ColorManagedDisplaySettings) ===
+  # Color management specific to display device
+  display_device: ENUM {NONE}  -- Display name. For viewing, this is the display device that will be emulated by limiting the gamut and HDR colors. For image and video output, this is the display space used for writing.
+  emulation: ENUM {OFF, AUTO}  -- Control how images in the chosen display are mapped to the physical display
+
+=== view_layer.cycles (CyclesRenderLayerSettings) ===
+  name: STRING  -- Unique name used in the code and scripting, can be re-defined in Python sub-classes if needed
+  pass_debug_sample_count: BOOLEAN  -- Number of samples per pixel taken, divided by the maximum number of samples. To analyze adaptive sampling
+  pass_render_time: BOOLEAN  -- Reports time per pixel in milliseconds. Supported only on CPU render devices
+  use_pass_volume_direct: BOOLEAN  -- Deliver direct volumetric scattering pass
+  use_pass_volume_indirect: BOOLEAN  -- Deliver indirect volumetric scattering pass
+  use_pass_volume_scatter: BOOLEAN  -- Contribution of paths that scattered in the volume at the primary ray
+  use_pass_volume_transmit: BOOLEAN  -- Contribution of paths that transmitted through the volume at the primary ray
+  use_pass_volume_majorant: BOOLEAN  -- Majorant transmittance of the volume
+  use_pass_shadow_catcher: BOOLEAN  -- Pass containing shadows and light which is to be multiplied into backdrop
+  use_denoising: BOOLEAN  -- Denoise the rendered image
+  denoising_store_passes: BOOLEAN  -- Store the denoising feature passes and the noisy image. The passes adapt to the denoiser selected for rendering
+  denoising_store_motion_passes: BOOLEAN  -- Store the denoising motion passes, for temporal denoisers
+  denoising_pass_follow_reflections: BOOLEAN  -- Follow reflections for the denoising feature passes
+  denoising_pass_use_albedo_roughness_weighting: BOOLEAN  -- Use roughness-based weighting of the albedo for the denoising feature passes
+  name: STRING  -- Unique name used in the code and scripting
+
+view_transform options: ['NONE']
+AgX looks: ['NONE']

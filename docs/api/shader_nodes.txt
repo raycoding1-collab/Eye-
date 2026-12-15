@@ -1,0 +1,577 @@
+
+=== ShaderNodeAddShader ===
+  inputs: Shader<SHADER>, Shader<SHADER>
+  outputs: Shader<SHADER>
+
+=== ShaderNodeAmbientOcclusion ===
+  inputs: Color<RGBA>, Distance<VALUE>, Normal<VECTOR>
+  outputs: Color<RGBA>, AO<VALUE>
+  .samples: INT
+  .inside: BOOLEAN
+  .only_local: BOOLEAN
+
+=== ShaderNodeAttribute ===
+  inputs: LightIndex<INT>
+  outputs: Color<RGBA>, Vector<VECTOR>, Factor<VALUE>, Alpha<VALUE>
+  .attribute_type: {GEOMETRY, OBJECT, INSTANCER, VIEW_LAYER, LIGHT}
+  .attribute_name: STRING
+
+=== ShaderNodeBackground ===
+  inputs: Color<RGBA>, Strength<VALUE>, Weight<VALUE>
+  outputs: Background<SHADER>
+
+=== ShaderNodeBevel ===
+  inputs: Radius<VALUE>, Normal<VECTOR>
+  outputs: Normal<VECTOR>
+  .samples: INT
+
+=== ShaderNodeBlackbody ===
+  inputs: Temperature<VALUE>
+  outputs: Color<RGBA>
+
+=== ShaderNodeBrightContrast ===
+  inputs: Color<RGBA>, Brightness<VALUE>, Contrast<VALUE>
+  outputs: Color<RGBA>
+
+=== ShaderNodeBsdfAnisotropic ===
+  inputs: Color<RGBA>, Roughness<VALUE>, Anisotropy<VALUE>, Rotation<VALUE>, Normal<VECTOR>, Tangent<VECTOR>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+  .distribution: {BECKMANN, GGX, ASHIKHMIN_SHIRLEY, MULTI_GGX}
+
+=== ShaderNodeBsdfDiffuse ===
+  inputs: Color<RGBA>, Roughness<VALUE>, Normal<VECTOR>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+
+=== ShaderNodeBsdfGlass ===
+  inputs: Color<RGBA>, Roughness<VALUE>, Anisotropy<VALUE>, Rotation<VALUE>, IOR<VALUE>, Normal<VECTOR>, Tangent<VECTOR>, Weight<VALUE>, Thin Film Thickness<VALUE>, Thin Film IOR<VALUE>
+  outputs: BSDF<SHADER>
+  .distribution: {BECKMANN, GGX, MULTI_GGX}
+
+=== ShaderNodeBsdfHair ===
+  inputs: Color<RGBA>, Offset<VALUE>, RoughnessU<VALUE>, RoughnessV<VALUE>, Tangent<VECTOR>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+  .component: {Reflection, Transmission}
+
+=== ShaderNodeBsdfHairPrincipled ===
+  inputs: Color<RGBA>, Melanin<VALUE>, Melanin Redness<VALUE>, Tint<RGBA>, Absorption Coefficient<VECTOR>, Aspect Ratio<VALUE>, Roughness<VALUE>, Radial Roughness<VALUE>, Coat<VALUE>, IOR<VALUE>, Offset<VALUE>, Random Color<VALUE>, Random Roughness<VALUE>, Random<VALUE>, Weight<VALUE>, Reflection<VALUE>, Transmission<VALUE>, Secondary Reflection<VALUE>
+  outputs: BSDF<SHADER>
+  .model: {CHIANG, HUANG}
+  .parametrization: {ABSORPTION, MELANIN, COLOR}
+
+=== ShaderNodeBsdfMetallic ===
+  inputs: Base Color<RGBA>, Edge Tint<RGBA>, IOR<VECTOR>, Extinction<VECTOR>, Roughness<VALUE>, Anisotropy<VALUE>, Rotation<VALUE>, Normal<VECTOR>, Tangent<VECTOR>, Weight<VALUE>, Thin Film Thickness<VALUE>, Thin Film IOR<VALUE>
+  outputs: BSDF<SHADER>
+  .distribution: {BECKMANN, GGX, MULTI_GGX}
+  .fresnel_type: {PHYSICAL_CONDUCTOR, F82}
+
+=== ShaderNodeBsdfPrincipled ===
+  inputs: Base Color<RGBA>, Metallic<VALUE>, Roughness<VALUE>, IOR<VALUE>, Alpha<VALUE>, Thin Wall<BOOLEAN>, Normal<VECTOR>, Weight<VALUE>, Diffuse Roughness<VALUE>, Subsurface Weight<VALUE>, Subsurface Radius<VECTOR>, Subsurface Scale<VALUE>, Subsurface IOR<VALUE>, Subsurface Anisotropy<VALUE>, Specular IOR Level<VALUE>, Specular Tint<RGBA>, Anisotropic<VALUE>, Anisotropic Rotation<VALUE>, Tangent<VECTOR>, Transmission Weight<VALUE>, Transmission Dispersion Scale<VALUE>, Transmission Dispersion Abbe Number<VALUE>, Coat Weight<VALUE>, Coat Roughness<VALUE>, Coat IOR<VALUE>, Coat Tint<RGBA>, Coat Normal<VECTOR>, Sheen Weight<VALUE>, Sheen Roughness<VALUE>, Sheen Tint<RGBA>, Emission Color<RGBA>, Emission Strength<VALUE>, Thin Film Thickness<VALUE>, Thin Film IOR<VALUE>
+  outputs: BSDF<SHADER>
+  .distribution: {GGX, MULTI_GGX}
+  .subsurface_method: {BURLEY, RANDOM_WALK, RANDOM_WALK_SKIN, RANDOM_WALK_LEGACY}
+
+=== ShaderNodeBsdfRayPortal ===
+  inputs: Color<RGBA>, Position<VECTOR>, Direction<VECTOR>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+
+=== ShaderNodeBsdfRefraction ===
+  inputs: Color<RGBA>, Roughness<VALUE>, IOR<VALUE>, Normal<VECTOR>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+  .distribution: {BECKMANN, GGX}
+
+=== ShaderNodeBsdfSheen ===
+  inputs: Color<RGBA>, Roughness<VALUE>, Normal<VECTOR>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+  .distribution: {ASHIKHMIN, MICROFIBER}
+
+=== ShaderNodeBsdfToon ===
+  inputs: Color<RGBA>, Size<VALUE>, Smooth<VALUE>, Normal<VECTOR>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+  .component: {DIFFUSE, GLOSSY}
+
+=== ShaderNodeBsdfTranslucent ===
+  inputs: Color<RGBA>, Normal<VECTOR>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+
+=== ShaderNodeBsdfTransparent ===
+  inputs: Color<RGBA>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+
+=== ShaderNodeBump ===
+  inputs: Strength<VALUE>, Distance<VALUE>, Filter Width<VALUE>, Height<VALUE>, Normal<VECTOR>
+  outputs: Normal<VECTOR>
+  .invert: BOOLEAN
+
+=== ShaderNodeCameraData ===
+  inputs: 
+  outputs: View Vector<VECTOR>, View Z Depth<VALUE>, View Distance<VALUE>
+
+=== ShaderNodeClamp ===
+  inputs: Value<VALUE>, Min<VALUE>, Max<VALUE>
+  outputs: Result<VALUE>
+  .clamp_type: {MINMAX, RANGE}
+
+=== ShaderNodeCombineColor ===
+  inputs: Red<VALUE>, Green<VALUE>, Blue<VALUE>
+  outputs: Color<RGBA>
+  .mode: {RGB, HSV, HSL}
+
+=== ShaderNodeCombineXYZ ===
+  inputs: X<VALUE>, Y<VALUE>, Z<VALUE>
+  outputs: Vector<VECTOR>
+
+=== ShaderNodeDisplacement ===
+  inputs: Height<VALUE>, Midlevel<VALUE>, Scale<VALUE>, Normal<VECTOR>
+  outputs: Displacement<VECTOR>
+  .space: {OBJECT, WORLD}
+
+=== ShaderNodeEeveeSpecular ===
+  inputs: Base Color<RGBA>, Specular<RGBA>, Roughness<VALUE>, Emissive Color<RGBA>, Transparency<VALUE>, Normal<VECTOR>, Clear Coat<VALUE>, Clear Coat Roughness<VALUE>, Clear Coat Normal<VECTOR>, Weight<VALUE>
+  outputs: BSDF<SHADER>
+
+=== ShaderNodeEmission ===
+  inputs: Color<RGBA>, Strength<VALUE>, Weight<VALUE>
+  outputs: Emission<SHADER>
+
+=== ShaderNodeFloatCurve ===
+  inputs: Factor<VALUE>, Value<VALUE>
+  outputs: Value<VALUE>
+  .mapping: POINTER
+
+=== ShaderNodeFresnel ===
+  inputs: IOR<VALUE>, Normal<VECTOR>
+  outputs: Factor<VALUE>
+
+=== ShaderNodeGamma ===
+  inputs: Color<RGBA>, Gamma<VALUE>
+  outputs: Color<RGBA>
+
+=== ShaderNodeGroup ===
+  inputs: 
+  outputs: 
+  .node_tree: POINTER
+
+=== ShaderNodeHairInfo ===
+  inputs: 
+  outputs: Is Strand<VALUE>, Intercept<VALUE>, Length<VALUE>, Thickness<VALUE>, Tangent Normal<VECTOR>, Random<VALUE>
+
+=== ShaderNodeHoldout ===
+  inputs: Weight<VALUE>
+  outputs: Holdout<SHADER>
+
+=== ShaderNodeHueSaturation ===
+  inputs: Hue<VALUE>, Saturation<VALUE>, Value<VALUE>, Factor<VALUE>, Color<RGBA>
+  outputs: Color<RGBA>
+
+=== ShaderNodeInvert ===
+  inputs: Factor<VALUE>, Color<RGBA>
+  outputs: Color<RGBA>
+
+=== ShaderNodeLayerWeight ===
+  inputs: Blend<VALUE>, Normal<VECTOR>
+  outputs: Fresnel<VALUE>, Facing<VALUE>
+
+=== ShaderNodeLightAccumulation ===
+  inputs: Diffuse Light<RGBA>, Diffuse Color<RGBA>, Glossy Light<RGBA>, Glossy Color<RGBA>, Transmission Light<RGBA>, Transmission Color<RGBA>, Weight<VALUE>, LightIndex<INT>
+  outputs: Shader<SHADER>
+
+=== ShaderNodeLightEvaluation ===
+  inputs: Position<VECTOR>, Normal<VECTOR>, Roughness<VALUE>, LightIndex<INT>
+  outputs: Factor<VALUE>, Mask<VALUE>, Direction<VECTOR>, Distance<VALUE>
+  .mode: {DIFFUSE, GLOSSY}
+
+=== ShaderNodeLightFalloff ===
+  inputs: Strength<VALUE>, Smooth<VALUE>
+  outputs: Quadratic<VALUE>, Linear<VALUE>, Constant<VALUE>
+
+=== ShaderNodeLightInfo ===
+  inputs: LightIndex<INT>
+  outputs: Color<RGBA>, Power<VALUE>, Position<VECTOR>
+
+=== ShaderNodeLightIterInternalInput ===
+  inputs: 
+  outputs: LightIndex<INT>
+
+=== ShaderNodeLightIterInternalOutput ===
+  inputs: 
+  outputs: 
+
+=== ShaderNodeLightPath ===
+  inputs: 
+  outputs: Is Camera Ray<VALUE>, Is Shadow Ray<VALUE>, Is Diffuse Ray<VALUE>, Is Glossy Ray<VALUE>, Is Singular Ray<VALUE>, Is Reflection Ray<VALUE>, Is Transmission Ray<VALUE>, Is Volume Scatter Ray<VALUE>, Ray Length<VALUE>, Ray Depth<VALUE>, Diffuse Depth<VALUE>, Glossy Depth<VALUE>, Transparent Depth<VALUE>, Transmission Depth<VALUE>, Portal Depth<VALUE>
+
+=== ShaderNodeMapRange ===
+  inputs: Value<VALUE>, From Min<VALUE>, From Max<VALUE>, To Min<VALUE>, To Max<VALUE>, Steps<VALUE>, Vector<VECTOR>, From Min<VECTOR>, From Max<VECTOR>, To Min<VECTOR>, To Max<VECTOR>, Steps<VECTOR>
+  outputs: Result<VALUE>, Vector<VECTOR>
+  .clamp: BOOLEAN
+  .interpolation_type: {LINEAR, STEPPED, SMOOTHSTEP, SMOOTHERSTEP}
+  .data_type: {FLOAT, FLOAT_VECTOR}
+
+=== ShaderNodeMapping ===
+  inputs: Vector<VECTOR>, Location<VECTOR>, Rotation<VECTOR>, Scale<VECTOR>
+  outputs: Vector<VECTOR>
+  .vector_type: {POINT, TEXTURE, VECTOR, NORMAL}
+
+=== ShaderNodeMath ===
+  inputs: Value<VALUE>, Value<VALUE>, Value<VALUE>
+  outputs: Value<VALUE>
+  .operation: {ADD, SUBTRACT, MULTIPLY, DIVIDE, MULTIPLY_ADD, POWER, LOGARITHM, SQRT, INVERSE_SQRT, ABSOLUTE, EXPONENT, MINIMUM, MAXIMUM, LESS_THAN, GREATER_THAN, SIGN, COMPARE, SMOOTH_MIN, SMOOTH_MAX, ROUND, FLOOR, CEIL, TRUNC, FRACT, MODULO, FLOORED_MODULO, WRAP, SNAP, PINGPONG, SINE, COSINE, TANGENT, ARCSINE, ARCCOSINE, ARCTANGENT, ARCTAN2, SINH, COSH, TANH, RADIANS, DEGREES}
+  .use_clamp: BOOLEAN
+
+=== ShaderNodeMix ===
+  inputs: Factor<VALUE>, Factor<VECTOR>, A<VALUE>, B<VALUE>, A<VECTOR>, B<VECTOR>, A<RGBA>, B<RGBA>, A<ROTATION>, B<ROTATION>
+  outputs: Result<VALUE>, Result<VECTOR>, Result<RGBA>, Result<ROTATION>
+  .data_type: {FLOAT, VECTOR, RGBA, ROTATION}
+  .factor_mode: {UNIFORM, NON_UNIFORM}
+  .blend_type: {MIX, DARKEN, MULTIPLY, BURN, LIGHTEN, SCREEN, DODGE, ADD, OVERLAY, SOFT_LIGHT, LINEAR_LIGHT, DIFFERENCE, EXCLUSION, SUBTRACT, DIVIDE, HUE, SATURATION, COLOR, VALUE}
+  .clamp_factor: BOOLEAN
+  .clamp_result: BOOLEAN
+
+=== ShaderNodeMixRGB ===
+  inputs: Factor<VALUE>, Color1<RGBA>, Color2<RGBA>
+  outputs: Color<RGBA>
+  .blend_type: {MIX, DARKEN, MULTIPLY, BURN, LIGHTEN, SCREEN, DODGE, ADD, OVERLAY, SOFT_LIGHT, LINEAR_LIGHT, DIFFERENCE, EXCLUSION, SUBTRACT, DIVIDE, HUE, SATURATION, COLOR, VALUE}
+  .use_alpha: BOOLEAN
+  .use_clamp: BOOLEAN
+
+=== ShaderNodeMixShader ===
+  inputs: Factor<VALUE>, Shader<SHADER>, Shader<SHADER>
+  outputs: Shader<SHADER>
+
+=== ShaderNodeNewGeometry ===
+  inputs: 
+  outputs: Position<VECTOR>, Normal<VECTOR>, Tangent<VECTOR>, True Normal<VECTOR>, Incoming<VECTOR>, Parametric<VECTOR>, Backfacing<VALUE>, Pointiness<VALUE>, Random Per Island<VALUE>
+
+=== ShaderNodeNormal ===
+  inputs: Normal<VECTOR>
+  outputs: Normal<VECTOR>, Dot<VALUE>
+
+=== ShaderNodeNormalMap ===
+  inputs: Strength<VALUE>, Color<RGBA>
+  outputs: Normal<VECTOR>
+  .space: {TANGENT, OBJECT, WORLD, BLENDER_OBJECT, BLENDER_WORLD}
+  .uv_map: STRING
+  .convention: {OPENGL, DIRECTX}
+  .base: {ORIGINAL, DISPLACED}
+
+=== ShaderNodeObjectInfo ===
+  inputs: 
+  outputs: Location<VECTOR>, Color<RGBA>, Alpha<VALUE>, Object Index<VALUE>, Material Index<VALUE>, Random<VALUE>
+
+=== ShaderNodeOutputAOV ===
+  inputs: Color<RGBA>, Value<VALUE>
+  outputs: 
+  .aov_name: STRING
+
+=== ShaderNodeOutputLight ===
+  inputs: Surface<SHADER>
+  outputs: 
+  .is_active_output: BOOLEAN
+  .target: {ALL, EEVEE, CYCLES}
+
+=== ShaderNodeOutputLineStyle ===
+  inputs: Color<RGBA>, Color Fac<VALUE>, Alpha<VALUE>, Alpha Fac<VALUE>
+  outputs: 
+  .is_active_output: BOOLEAN
+  .target: {ALL, EEVEE, CYCLES}
+  .blend_type: {MIX, DARKEN, MULTIPLY, BURN, LIGHTEN, SCREEN, DODGE, ADD, OVERLAY, SOFT_LIGHT, LINEAR_LIGHT, DIFFERENCE, EXCLUSION, SUBTRACT, DIVIDE, HUE, SATURATION, COLOR, VALUE}
+  .use_alpha: BOOLEAN
+  .use_clamp: BOOLEAN
+
+=== ShaderNodeOutputMaterial ===
+  inputs: Surface<SHADER>, Volume<SHADER>, Displacement<VECTOR>, Thickness<VALUE>
+  outputs: 
+  .is_active_output: BOOLEAN
+  .target: {ALL, EEVEE, CYCLES}
+
+=== ShaderNodeOutputWorld ===
+  inputs: Surface<SHADER>, Volume<SHADER>
+  outputs: 
+  .is_active_output: BOOLEAN
+  .target: {ALL, EEVEE, CYCLES}
+
+=== ShaderNodeParticleInfo ===
+  inputs: 
+  outputs: Index<VALUE>, Random<VALUE>, Age<VALUE>, Lifetime<VALUE>, Location<VECTOR>, Size<VALUE>, Velocity<VECTOR>, Angular Velocity<VECTOR>
+
+=== ShaderNodePointInfo ===
+  inputs: 
+  outputs: Position<VECTOR>, Radius<VALUE>, Random<VALUE>
+
+=== ShaderNodeRGB ===
+  inputs: 
+  outputs: Color<RGBA>
+
+=== ShaderNodeRGBCurve ===
+  inputs: Factor<VALUE>, Color<RGBA>
+  outputs: Color<RGBA>
+  .mapping: POINTER
+
+=== ShaderNodeRGBToBW ===
+  inputs: Color<RGBA>
+  outputs: Val<VALUE>
+
+=== ShaderNodeRadialTiling ===
+  inputs: Vector<VECTOR>, Sides<VALUE>, Roundness<VALUE>
+  outputs: Segment Coordinates<VECTOR>, Segment ID<VALUE>, Segment Width<VALUE>, Segment Rotation<VALUE>
+  .normalize: BOOLEAN
+
+=== ShaderNodeRaycast ===
+  inputs: Position<VECTOR>, Direction<VECTOR>, Length<VALUE>, <CUSTOM>
+  outputs: Is Hit<VALUE>, Self Hit<VALUE>, Hit Distance<VALUE>, Hit Position<VECTOR>, Hit Normal<VECTOR>, <CUSTOM>
+  .only_local: BOOLEAN
+  .sample_attribute_items: COLLECTION
+  .active_index: INT
+  .active_item: POINTER
+
+=== ShaderNodeScript ===
+  inputs: 
+  outputs: 
+  .script: POINTER
+  .filepath: STRING
+  .mode: {INTERNAL, EXTERNAL}
+  .use_auto_update: BOOLEAN
+  .bytecode: STRING
+  .bytecode_hash: STRING
+
+=== ShaderNodeSeparateColor ===
+  inputs: Color<RGBA>
+  outputs: Red<VALUE>, Green<VALUE>, Blue<VALUE>
+  .mode: {RGB, HSV, HSL}
+
+=== ShaderNodeSeparateXYZ ===
+  inputs: Vector<VECTOR>
+  outputs: X<VALUE>, Y<VALUE>, Z<VALUE>
+
+=== ShaderNodeShaderToRGB ===
+  inputs: Shader<SHADER>
+  outputs: Color<RGBA>, Alpha<VALUE>
+
+=== ShaderNodeShadowRaycast ===
+  inputs: Position<VECTOR>, Softness<VALUE>, LightIndex<INT>
+  outputs: Color<RGBA>
+
+=== ShaderNodeSqueeze ===
+  inputs: Value<VALUE>, Width<VALUE>, Center<VALUE>
+  outputs: Value<VALUE>
+
+=== ShaderNodeSubsurfaceScattering ===
+  inputs: Color<RGBA>, Scale<VALUE>, Radius<VECTOR>, IOR<VALUE>, Roughness<VALUE>, Anisotropy<VALUE>, Normal<VECTOR>, Weight<VALUE>
+  outputs: BSSRDF<SHADER>
+  .falloff: {BURLEY, RANDOM_WALK, RANDOM_WALK_SKIN, RANDOM_WALK_LEGACY}
+
+=== ShaderNodeTangent ===
+  inputs: 
+  outputs: Tangent<VECTOR>
+  .direction_type: {RADIAL, UV_MAP}
+  .axis: {X, Y, Z}
+  .uv_map: STRING
+
+=== ShaderNodeTexBrick ===
+  inputs: Vector<VECTOR>, Color1<RGBA>, Color2<RGBA>, Mortar<RGBA>, Scale<VALUE>, Mortar Size<VALUE>, Mortar Smooth<VALUE>, Bias<VALUE>, Brick Width<VALUE>, Row Height<VALUE>
+  outputs: Color<RGBA>, Factor<VALUE>
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .offset_frequency: INT
+  .squash_frequency: INT
+  .offset: FLOAT
+  .squash: FLOAT
+
+=== ShaderNodeTexChecker ===
+  inputs: Vector<VECTOR>, Color1<RGBA>, Color2<RGBA>, Scale<VALUE>
+  outputs: Color<RGBA>, Factor<VALUE>
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+
+=== ShaderNodeTexCoord ===
+  inputs: 
+  outputs: Generated<VECTOR>, Normal<VECTOR>, UV<VECTOR>, Object<VECTOR>, Camera<VECTOR>, Window<VECTOR>, Reflection<VECTOR>
+  .object: POINTER
+  .from_instancer: BOOLEAN
+
+=== ShaderNodeTexEnvironment ===
+  inputs: Vector<VECTOR>
+  outputs: Color<RGBA>
+  .image: POINTER
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .projection: {EQUIRECTANGULAR, MIRROR_BALL}
+  .interpolation: {Linear, Closest, Cubic, Smart}
+  .image_user: POINTER
+
+=== ShaderNodeTexGabor ===
+  inputs: Vector<VECTOR>, Scale<VALUE>, Frequency<VALUE>, Anisotropy<VALUE>, Orientation<VALUE>, Orientation<VECTOR>
+  outputs: Value<VALUE>, Phase<VALUE>, Intensity<VALUE>
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .gabor_type: {2D, 3D}
+
+=== ShaderNodeTexGradient ===
+  inputs: Vector<VECTOR>
+  outputs: Color<RGBA>, Factor<VALUE>
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .gradient_type: {LINEAR, QUADRATIC, EASING, DIAGONAL, SPHERICAL, QUADRATIC_SPHERE, RADIAL}
+
+=== ShaderNodeTexIES ===
+  inputs: Vector<VECTOR>, Strength<VALUE>
+  outputs: Factor<VALUE>
+  .ies: POINTER
+  .filepath: STRING
+  .mode: {INTERNAL, EXTERNAL}
+
+=== ShaderNodeTexImage ===
+  inputs: Vector<VECTOR>
+  outputs: Color<RGBA>, Alpha<VALUE>
+  .image: POINTER
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .projection: {FLAT, BOX, SPHERE, TUBE}
+  .interpolation: {Linear, Closest, Cubic, Smart}
+  .projection_blend: FLOAT
+  .extension: {REPEAT, EXTEND, CLIP, MIRROR}
+  .image_user: POINTER
+
+=== ShaderNodeTexMagic ===
+  inputs: Vector<VECTOR>, Scale<VALUE>, Distortion<VALUE>
+  outputs: Color<RGBA>, Factor<VALUE>
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .turbulence_depth: INT
+
+=== ShaderNodeTexNoise ===
+  inputs: Vector<VECTOR>, W<VALUE>, Scale<VALUE>, Detail<VALUE>, Roughness<VALUE>, Lacunarity<VALUE>, Offset<VALUE>, Gain<VALUE>, Distortion<VALUE>
+  outputs: Factor<VALUE>, Color<RGBA>
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .noise_dimensions: {1D, 2D, 3D, 4D}
+  .noise_type: {MULTIFRACTAL, RIDGED_MULTIFRACTAL, HYBRID_MULTIFRACTAL, FBM, HETERO_TERRAIN}
+  .normalize: BOOLEAN
+
+=== ShaderNodeTexSky ===
+  inputs: Vector<VECTOR>
+  outputs: Color<RGBA>
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .sky_type: {SINGLE_SCATTERING, MULTIPLE_SCATTERING, PREETHAM, HOSEK_WILKIE}
+  .sun_disc: BOOLEAN
+  .sun_size: FLOAT
+  .sun_intensity: FLOAT
+  .sun_elevation: FLOAT
+  .sun_rotation: FLOAT
+  .altitude: FLOAT
+  .air_density: FLOAT
+  .aerosol_density: FLOAT
+  .ozone_density: FLOAT
+  .sun_direction: FLOAT
+  .turbidity: FLOAT
+  .ground_albedo: FLOAT
+
+=== ShaderNodeTexVoronoi ===
+  inputs: Vector<VECTOR>, W<VALUE>, Scale<VALUE>, Detail<VALUE>, Roughness<VALUE>, Lacunarity<VALUE>, Smoothness<VALUE>, Exponent<VALUE>, Randomness<VALUE>
+  outputs: Distance<VALUE>, Color<RGBA>, Position<VECTOR>, W<VALUE>, Radius<VALUE>
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .voronoi_dimensions: {1D, 2D, 3D, 4D}
+  .distance: {EUCLIDEAN, MANHATTAN, CHEBYCHEV, MINKOWSKI}
+  .feature: {F1, F2, SMOOTH_F1, DISTANCE_TO_EDGE, N_SPHERE_RADIUS}
+  .normalize: BOOLEAN
+
+=== ShaderNodeTexWave ===
+  inputs: Vector<VECTOR>, Scale<VALUE>, Distortion<VALUE>, Detail<VALUE>, Detail Scale<VALUE>, Detail Roughness<VALUE>, Phase Offset<VALUE>
+  outputs: Color<RGBA>, Factor<VALUE>
+  .texture_mapping: POINTER
+  .color_mapping: POINTER
+  .wave_type: {BANDS, RINGS}
+  .bands_direction: {X, Y, Z, DIAGONAL}
+  .rings_direction: {X, Y, Z, SPHERICAL}
+  .wave_profile: {SIN, SAW, TRI}
+
+=== ShaderNodeTexWhiteNoise ===
+  inputs: Vector<VECTOR>, W<VALUE>
+  outputs: Value<VALUE>, Color<RGBA>
+  .noise_dimensions: {1D, 2D, 3D, 4D}
+
+=== ShaderNodeUVAlongStroke ===
+  inputs: 
+  outputs: UV<VECTOR>
+  .use_tips: BOOLEAN
+
+=== ShaderNodeUVMap ===
+  inputs: 
+  outputs: UV<VECTOR>
+  .from_instancer: BOOLEAN
+  .uv_map: STRING
+
+=== ShaderNodeValToRGB ===
+  inputs: Factor<VALUE>
+  outputs: Color<RGBA>, Alpha<VALUE>
+  .color_ramp: POINTER
+
+=== ShaderNodeValue ===
+  inputs: 
+  outputs: Value<VALUE>
+
+=== ShaderNodeVectorCurve ===
+  inputs: Factor<VALUE>, Vector<VECTOR>
+  outputs: Vector<VECTOR>
+  .mapping: POINTER
+
+=== ShaderNodeVectorDisplacement ===
+  inputs: Vector<RGBA>, Midlevel<VALUE>, Scale<VALUE>
+  outputs: Displacement<VECTOR>
+  .space: {TANGENT, OBJECT, WORLD}
+
+=== ShaderNodeVectorMath ===
+  inputs: Vector<VECTOR>, Vector<VECTOR>, Vector<VECTOR>, Scale<VALUE>
+  outputs: Vector<VECTOR>, Value<VALUE>
+  .operation: {ADD, SUBTRACT, MULTIPLY, DIVIDE, MULTIPLY_ADD, CROSS_PRODUCT, PROJECT, REFLECT, REFRACT, FACEFORWARD, DOT_PRODUCT, DISTANCE, LENGTH, SCALE, NORMALIZE, ABSOLUTE, POWER, SIGN, MINIMUM, MAXIMUM, ROUND, FLOOR, CEIL, FRACTION, MODULO, WRAP, SNAP, SINE, COSINE, TANGENT}
+
+=== ShaderNodeVectorRotate ===
+  inputs: Vector<VECTOR>, Center<VECTOR>, Axis<VECTOR>, Angle<VALUE>, Rotation<VECTOR>
+  outputs: Vector<VECTOR>
+  .rotation_type: {AXIS_ANGLE, X_AXIS, Y_AXIS, Z_AXIS, EULER_XYZ}
+  .invert: BOOLEAN
+
+=== ShaderNodeVectorTransform ===
+  inputs: Vector<VECTOR>, LightIndex<INT>
+  outputs: Vector<VECTOR>
+  .vector_type: {POINT, VECTOR, NORMAL}
+  .convert_from: {WORLD, OBJECT, CAMERA, LIGHT}
+  .convert_to: {WORLD, OBJECT, CAMERA, LIGHT}
+
+=== ShaderNodeVertexColor ===
+  inputs: 
+  outputs: Color<RGBA>, Alpha<VALUE>
+  .layer_name: STRING
+
+=== ShaderNodeVolumeAbsorption ===
+  inputs: Color<RGBA>, Density<VALUE>, Weight<VALUE>
+  outputs: Volume<SHADER>
+
+=== ShaderNodeVolumeCoefficients ===
+  inputs: Weight<VALUE>, Absorption Coefficients<VECTOR>, Scatter Coefficients<VECTOR>, Anisotropy<VALUE>, IOR<VALUE>, Backscatter<VALUE>, Alpha<VALUE>, Diameter<VALUE>, Emission Coefficients<VECTOR>
+  outputs: Volume<SHADER>
+  .phase: {HENYEY_GREENSTEIN, FOURNIER_FORAND, DRAINE, RAYLEIGH, MIE}
+
+=== ShaderNodeVolumeInfo ===
+  inputs: 
+  outputs: Color<RGBA>, Density<VALUE>, Flame<VALUE>, Temperature<VALUE>
+
+=== ShaderNodeVolumePrincipled ===
+  inputs: Color<RGBA>, Color Attribute<STRING>, Density<VALUE>, Density Attribute<STRING>, Anisotropy<VALUE>, Absorption Color<RGBA>, Emission Strength<VALUE>, Emission Color<RGBA>, Blackbody Intensity<VALUE>, Blackbody Tint<RGBA>, Temperature<VALUE>, Temperature Attribute<STRING>, Weight<VALUE>
+  outputs: Volume<SHADER>
+
+=== ShaderNodeVolumeScatter ===
+  inputs: Color<RGBA>, Density<VALUE>, Anisotropy<VALUE>, IOR<VALUE>, Backscatter<VALUE>, Alpha<VALUE>, Diameter<VALUE>, Weight<VALUE>
+  outputs: Volume<SHADER>
+  .phase: {HENYEY_GREENSTEIN, FOURNIER_FORAND, DRAINE, RAYLEIGH, MIE}
+
+=== ShaderNodeWavelength ===
+  inputs: Wavelength<VALUE>
+  outputs: Color<RGBA>
+
+=== ShaderNodeWireframe ===
+  inputs: Size<VALUE>
+  outputs: Factor<VALUE>
+  .use_pixel_size: BOOLEAN

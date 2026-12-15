@@ -1,0 +1,429 @@
+
+=== Camera (Camera) ===
+  # Camera data-block for storing camera settings
+  name: STRING  -- Unique data-block ID name (within a same type and library)
+  name_full: STRING  -- Unique data-block ID name, including library one if any
+  id_type: ENUM {ACTION, ARMATURE, BRUSH, CACHEFILE, CAMERA, COLLECTION, CURVE, CURVES, FONT, GREASEPENCIL, GREASEPENCIL_V3, IMAGE, KEY, LATTICE, LIBRARY, LIGHT, LIGHT_PROBE, LINESTYLE, MASK, MATERIAL, MESH, META, MOVIECLIP, NODETREE, OBJECT, PAINTCURVE, PALETTE, PARTICLE, POINTCLOUD, SCENE, SCREEN, SOUND, SPEAKER, TEXT, TEXTURE, VOLUME, WINDOWMANAGER, WORKSPACE, WORLD}  -- Type identifier of this data-block
+  session_uid: INT default=0 range=[-2147483648,2147483647]  -- A session-wide unique identifier for the data block that remains the same across renames and internal reallocations, unchanged when reloading the file
+  deep_hash: STRING  -- Hash representing a unique version of a packed linked data and all of its dependencies
+  is_evaluated: BOOLEAN  -- Whether this ID is runtime-only, evaluated data-block, or actual data from .blend file
+  original: POINTER -> ID  -- Actual data-block from .blend file (Main database) that generated that evaluated one
+  users: INT default=0 range=[0,2147483647]  -- Number of times this data-block is referenced
+  use_fake_user: BOOLEAN  -- Save this data-block even if it has no users
+  use_extra_user: BOOLEAN  -- Indicates whether an extra user is set or not (mainly for internal/debug usages)
+  is_embedded_data: BOOLEAN  -- This data-block is not an independent one, but is actually a sub-data of another ID (typical example: root node trees or master collections)
+  is_linked_packed: BOOLEAN  -- This data-block is linked and packed into the .blend file
+  is_missing: BOOLEAN  -- This data-block is a place-holder for missing linked data (i.e. it is [an override of] a linked data that could not be found anymore)
+  is_runtime_data: BOOLEAN  -- This data-block is runtime data, i.e. it won't be saved in .blend file. Note that e.g. evaluated IDs are always runtime, so this value is only editable for data-blocks in Main data-base.
+  is_editable: BOOLEAN  -- This data-block is editable in the user interface. Linked data-blocks are not editable, except if they were loaded as editable assets.
+  tag: BOOLEAN  -- Tools can use this to tag data for their own purposes (initial state is undefined)
+  is_library_indirect: BOOLEAN  -- Is this ID block linked indirectly
+  library: POINTER -> Library  -- Library file the data-block is linked from
+  library_weak_reference: POINTER -> LibraryWeakReference  -- Weak reference to the data-block in a library .blend file this originated from. For re-use of already appended data and linked editable assets
+  asset_data: POINTER -> AssetMetaData  -- Additional data for an asset data-block
+  override_library: POINTER -> IDOverrideLibrary  -- Library override data
+  preview: POINTER -> ImagePreview  -- Preview image and icon of this data-block (always None if not supported for this type of data)
+  type: ENUM {PERSP, ORTHO, PANO, CUSTOM}  -- Camera types
+  sensor_fit: ENUM {AUTO, HORIZONTAL, VERTICAL}  -- Method to fit image and field of view angle inside the sensor
+  passepartout_alpha: FLOAT default=0.5 range=[0.0,1.0]  -- Opacity (alpha) of the darkened overlay in Camera view
+  angle_x: FLOAT default=0.0 range=[0.006405358202755451,3.016749143600464]  -- Camera lens horizontal field of view
+  angle_y: FLOAT default=0.0 range=[0.006405358202755451,3.016749143600464]  -- Camera lens vertical field of view
+  angle: FLOAT default=0.691150426864624 range=[0.006405358202755451,3.016749143600464]  -- Camera lens field of view
+  clip_start: FLOAT default=0.10000000149011612 range=[9.999999974752427e-07,3.4028234663852886e+38]  -- Camera near clipping distance
+  clip_end: FLOAT default=1000.0 range=[9.999999974752427e-07,3.4028234663852886e+38]  -- Camera far clipping distance
+  lens: FLOAT default=50.0 range=[1.0,3.4028234663852886e+38]  -- Perspective Camera focal length value in millimeters
+  sensor_width: FLOAT default=36.0 range=[1.0,3.4028234663852886e+38]  -- Horizontal size of the image sensor area in millimeters
+  sensor_height: FLOAT default=24.0 range=[1.0,3.4028234663852886e+38]  -- Vertical size of the image sensor area in millimeters
+  ortho_scale: FLOAT default=6.0 range=[0.0,3.4028234663852886e+38]  -- Orthographic Camera scale (similar to zoom)
+  display_size: FLOAT default=1.0 range=[0.009999999776482582,1000.0]  -- Apparent size of the Camera object in the 3D View
+  shift_x: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Camera horizontal shift
+  shift_y: FLOAT default=0.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Camera vertical shift
+  stereo: POINTER -> CameraStereoData  -- 
+  show_limits: BOOLEAN  -- Display the clipping range and focus point on the camera
+  show_mist: BOOLEAN  -- Display a line from the Camera to indicate the mist area
+  show_passepartout: BOOLEAN  -- Show a darkened overlay outside the image area in Camera view
+  show_safe_areas: BOOLEAN  -- Show TV title safe and action safe areas in Camera view
+  show_safe_center: BOOLEAN  -- Show safe areas to fit content in a different aspect ratio
+  show_name: BOOLEAN  -- Show the active Camera's name in Camera view
+  show_sensor: BOOLEAN  -- Show sensor size (film gate) in Camera view
+  show_background_images: BOOLEAN  -- Display reference images behind objects in the 3D View
+  lens_unit: ENUM {MILLIMETERS, FOV}  -- Unit to edit lens in for the user interface
+  composition_guide_color: FLOAT default=[0.5, 0.5, 0.5, 1.0] range=[0.0,3.4028234663852886e+38]  -- Color and alpha for compositional guide overlays
+  show_composition_center: BOOLEAN  -- Display center composition guide inside the camera view
+  show_composition_center_diagonal: BOOLEAN  -- Display diagonal center composition guide inside the camera view
+  show_composition_thirds: BOOLEAN  -- Display rule of thirds composition guide inside the camera view
+  show_composition_golden: BOOLEAN  -- Display golden ratio composition guide inside the camera view
+  show_composition_golden_tria_a: BOOLEAN  -- Display golden triangle A composition guide inside the camera view
+  show_composition_golden_tria_b: BOOLEAN  -- Display golden triangle B composition guide inside the camera view
+  show_composition_harmony_tri_a: BOOLEAN  -- Display harmony A composition guide inside the camera view
+  show_composition_harmony_tri_b: BOOLEAN  -- Display harmony B composition guide inside the camera view
+  panorama_type: ENUM {EQUIRECTANGULAR, EQUIANGULAR_CUBEMAP_FACE, MIRRORBALL, FISHEYE_EQUIDISTANT, FISHEYE_EQUISOLID, FISHEYE_LENS_POLYNOMIAL, CENTRAL_CYLINDRICAL}  -- Distortion to use for the calculation
+  fisheye_fov: FLOAT default=3.1415927410125732 range=[0.1745000034570694,31.415925979614258]  -- Field of view for the fisheye lens
+  fisheye_lens: FLOAT default=10.5 range=[0.009999999776482582,100.0]  -- Lens focal length (mm)
+  latitude_min: FLOAT default=-1.5707963705062866 range=[-1.5707963705062866,1.5707963705062866]  -- Minimum latitude (vertical angle) for the equirectangular lens
+  latitude_max: FLOAT default=1.5707963705062866 range=[-1.5707963705062866,1.5707963705062866]  -- Maximum latitude (vertical angle) for the equirectangular lens
+  longitude_min: FLOAT default=-3.1415927410125732 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Minimum longitude (horizontal angle) for the equirectangular lens
+  longitude_max: FLOAT default=3.1415927410125732 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Maximum longitude (horizontal angle) for the equirectangular lens
+  fisheye_polynomial_k0: FLOAT default=-1.1735100088117179e-05 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Coefficient K0 of the lens polynomial
+  fisheye_polynomial_k1: FLOAT default=-0.019988736137747765 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Coefficient K1 of the lens polynomial
+  fisheye_polynomial_k2: FLOAT default=-3.3525000162626384e-06 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Coefficient K2 of the lens polynomial
+  fisheye_polynomial_k3: FLOAT default=3.099300101894187e-06 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Coefficient K3 of the lens polynomial
+  fisheye_polynomial_k4: FLOAT default=-2.6100000383166844e-08 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Coefficient K4 of the lens polynomial
+  central_cylindrical_range_u_min: FLOAT default=-3.1415927410125732 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Minimum Longitude value for the central cylindrical lens
+  central_cylindrical_range_u_max: FLOAT default=3.1415927410125732 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Maximum Longitude value for the central cylindrical lens
+  central_cylindrical_range_v_min: FLOAT default=-1.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Minimum Height value for the central cylindrical lens
+  central_cylindrical_range_v_max: FLOAT default=1.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Maximum Height value for the central cylindrical lens
+  central_cylindrical_radius: FLOAT default=1.0 range=[9.999999747378752e-06,3.4028234663852886e+38]  -- Radius of the virtual cylinder
+  custom_filepath: STRING  -- Path to the shader defining the custom camera
+  custom_shader: POINTER -> Text  -- Shader defining the custom camera
+  custom_mode: ENUM {INTERNAL, EXTERNAL}  -- 
+  custom_bytecode: STRING  -- Compiled bytecode of the custom shader
+  custom_bytecode_hash: STRING  -- Hash of the compiled bytecode of the custom shader, for quick equality checking
+  dof: POINTER -> CameraDOFSettings  -- 
+  background_images: COLLECTION  -- List of background images
+  animation_data: POINTER -> AnimData  -- Animation data for this data-block
+  cycles_custom: POINTER -> CyclesCustomCameraSettings  -- Parameters for custom (OSL-based) cameras
+
+=== CameraDOF (CameraDOFSettings) ===
+  # Depth of Field settings
+  use_dof: BOOLEAN  -- Use Depth of Field
+  focus_object: POINTER -> Object  -- Use this object to define the depth of field focal point
+  focus_subtarget: STRING  -- Use this armature bone to define the depth of field focal point
+  focus_distance: FLOAT default=10.0 range=[0.0,3.4028234663852886e+38]  -- Distance to the focus point for depth of field
+  aperture_fstop: FLOAT default=2.799999952316284 range=[0.0,3.4028234663852886e+38]  -- F-Stop ratio (lower numbers give more defocus, higher numbers give a sharper image)
+  aperture_blades: INT default=0 range=[0,16]  -- Number of blades in aperture for polygonal bokeh (at least 3)
+  aperture_rotation: FLOAT default=0.0 range=[-3.1415927410125732,3.1415927410125732]  -- Rotation of blades in aperture
+  aperture_ratio: FLOAT default=1.0 range=[0.009999999776482582,3.4028234663852886e+38]  -- Distortion to simulate anamorphic lens bokeh
+
+=== Light[POINT] (PointLight) ===
+  # Omnidirectional point Light
+  name: STRING  -- Unique data-block ID name (within a same type and library)
+  name_full: STRING  -- Unique data-block ID name, including library one if any
+  id_type: ENUM {ACTION, ARMATURE, BRUSH, CACHEFILE, CAMERA, COLLECTION, CURVE, CURVES, FONT, GREASEPENCIL, GREASEPENCIL_V3, IMAGE, KEY, LATTICE, LIBRARY, LIGHT, LIGHT_PROBE, LINESTYLE, MASK, MATERIAL, MESH, META, MOVIECLIP, NODETREE, OBJECT, PAINTCURVE, PALETTE, PARTICLE, POINTCLOUD, SCENE, SCREEN, SOUND, SPEAKER, TEXT, TEXTURE, VOLUME, WINDOWMANAGER, WORKSPACE, WORLD}  -- Type identifier of this data-block
+  session_uid: INT default=0 range=[-2147483648,2147483647]  -- A session-wide unique identifier for the data block that remains the same across renames and internal reallocations, unchanged when reloading the file
+  deep_hash: STRING  -- Hash representing a unique version of a packed linked data and all of its dependencies
+  is_evaluated: BOOLEAN  -- Whether this ID is runtime-only, evaluated data-block, or actual data from .blend file
+  original: POINTER -> ID  -- Actual data-block from .blend file (Main database) that generated that evaluated one
+  users: INT default=0 range=[0,2147483647]  -- Number of times this data-block is referenced
+  use_fake_user: BOOLEAN  -- Save this data-block even if it has no users
+  use_extra_user: BOOLEAN  -- Indicates whether an extra user is set or not (mainly for internal/debug usages)
+  is_embedded_data: BOOLEAN  -- This data-block is not an independent one, but is actually a sub-data of another ID (typical example: root node trees or master collections)
+  is_linked_packed: BOOLEAN  -- This data-block is linked and packed into the .blend file
+  is_missing: BOOLEAN  -- This data-block is a place-holder for missing linked data (i.e. it is [an override of] a linked data that could not be found anymore)
+  is_runtime_data: BOOLEAN  -- This data-block is runtime data, i.e. it won't be saved in .blend file. Note that e.g. evaluated IDs are always runtime, so this value is only editable for data-blocks in Main data-base.
+  is_editable: BOOLEAN  -- This data-block is editable in the user interface. Linked data-blocks are not editable, except if they were loaded as editable assets.
+  tag: BOOLEAN  -- Tools can use this to tag data for their own purposes (initial state is undefined)
+  is_library_indirect: BOOLEAN  -- Is this ID block linked indirectly
+  library: POINTER -> Library  -- Library file the data-block is linked from
+  library_weak_reference: POINTER -> LibraryWeakReference  -- Weak reference to the data-block in a library .blend file this originated from. For re-use of already appended data and linked editable assets
+  asset_data: POINTER -> AssetMetaData  -- Additional data for an asset data-block
+  override_library: POINTER -> IDOverrideLibrary  -- Library override data
+  preview: POINTER -> ImagePreview  -- Preview image and icon of this data-block (always None if not supported for this type of data)
+  type: ENUM {POINT, SUN, SPOT, AREA}  -- Type of light
+  use_temperature: BOOLEAN  -- Use blackbody temperature to define a natural light color
+  color: FLOAT default=[1.0, 1.0, 1.0] range=[0.0,3.4028234663852886e+38]  -- Light color
+  temperature: FLOAT default=6500.0 range=[800.0,20000.0]  -- Light color temperature in Kelvin
+  temperature_color: FLOAT default=[0.0, 0.0, 0.0] range=[0.0,3.4028234663852886e+38]  -- Color from Temperature
+  specular_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Specular reflection multiplier
+  diffuse_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Diffuse reflection multiplier
+  transmission_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Transmission light multiplier
+  volume_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Volume light multiplier
+  use_custom_distance: BOOLEAN  -- Use custom attenuation distance instead of global light threshold
+  cutoff_distance: FLOAT default=40.0 range=[0.0,3.4028234663852886e+38]  -- Distance at which the light influence will be set to 0
+  use_shadow: BOOLEAN  -- 
+  exposure: FLOAT default=0.0 range=[-32.0,32.0]  -- Scales the power of the light exponentially, multiplying the intensity by 2^exposure
+  normalize: BOOLEAN  -- Normalize intensity by light area, for consistent total light output regardless of size and shape
+  node_tree: POINTER -> NodeTree  -- Node tree for node based lights
+  use_nodes: BOOLEAN  -- Use shader nodes to render the light
+  animation_data: POINTER -> AnimData  -- Animation data for this data-block
+  cycles: POINTER -> CyclesLightSettings  -- Cycles light settings
+  use_soft_falloff: BOOLEAN  -- Apply falloff to avoid sharp edges when the light geometry intersects with other objects
+  energy: FLOAT default=10.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Light energy emitted over the entire area of the light in all directions, in units of radiant power (W)
+  shadow_buffer_clip_start: FLOAT default=0.05000000074505806 range=[9.999999974752427e-07,3.4028234663852886e+38]  -- Shadow map clip start, below which objects will not generate shadows
+  shadow_soft_size: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- Light size for ray shadow sampling (Raytraced shadows)
+  shadow_filter_radius: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Blur shadow aliasing using Percentage Closer Filtering
+  shadow_maximum_resolution: FLOAT default=0.0010000000474974513 range=[0.0,3.4028234663852886e+38]  -- Minimum size of a shadow map pixel. Higher values use less memory at the cost of shadow quality.
+  use_shadow_jitter: BOOLEAN  -- Enable jittered soft shadows to increase shadow precision (disabled in viewport unless enabled in the render settings). Has a high performance impact.
+  shadow_jitter_overblur: FLOAT default=10.0 range=[0.0,100.0]  -- Apply shadow tracing to each jittered sample to reduce under-sampling artifacts
+  use_absolute_resolution: BOOLEAN  -- Limit the resolution at 1 unit from the light origin instead of relative to the shadowed pixel
+
+=== Light[SPOT] (SpotLight) ===
+  # Directional cone Light
+  name: STRING  -- Unique data-block ID name (within a same type and library)
+  name_full: STRING  -- Unique data-block ID name, including library one if any
+  id_type: ENUM {ACTION, ARMATURE, BRUSH, CACHEFILE, CAMERA, COLLECTION, CURVE, CURVES, FONT, GREASEPENCIL, GREASEPENCIL_V3, IMAGE, KEY, LATTICE, LIBRARY, LIGHT, LIGHT_PROBE, LINESTYLE, MASK, MATERIAL, MESH, META, MOVIECLIP, NODETREE, OBJECT, PAINTCURVE, PALETTE, PARTICLE, POINTCLOUD, SCENE, SCREEN, SOUND, SPEAKER, TEXT, TEXTURE, VOLUME, WINDOWMANAGER, WORKSPACE, WORLD}  -- Type identifier of this data-block
+  session_uid: INT default=0 range=[-2147483648,2147483647]  -- A session-wide unique identifier for the data block that remains the same across renames and internal reallocations, unchanged when reloading the file
+  deep_hash: STRING  -- Hash representing a unique version of a packed linked data and all of its dependencies
+  is_evaluated: BOOLEAN  -- Whether this ID is runtime-only, evaluated data-block, or actual data from .blend file
+  original: POINTER -> ID  -- Actual data-block from .blend file (Main database) that generated that evaluated one
+  users: INT default=0 range=[0,2147483647]  -- Number of times this data-block is referenced
+  use_fake_user: BOOLEAN  -- Save this data-block even if it has no users
+  use_extra_user: BOOLEAN  -- Indicates whether an extra user is set or not (mainly for internal/debug usages)
+  is_embedded_data: BOOLEAN  -- This data-block is not an independent one, but is actually a sub-data of another ID (typical example: root node trees or master collections)
+  is_linked_packed: BOOLEAN  -- This data-block is linked and packed into the .blend file
+  is_missing: BOOLEAN  -- This data-block is a place-holder for missing linked data (i.e. it is [an override of] a linked data that could not be found anymore)
+  is_runtime_data: BOOLEAN  -- This data-block is runtime data, i.e. it won't be saved in .blend file. Note that e.g. evaluated IDs are always runtime, so this value is only editable for data-blocks in Main data-base.
+  is_editable: BOOLEAN  -- This data-block is editable in the user interface. Linked data-blocks are not editable, except if they were loaded as editable assets.
+  tag: BOOLEAN  -- Tools can use this to tag data for their own purposes (initial state is undefined)
+  is_library_indirect: BOOLEAN  -- Is this ID block linked indirectly
+  library: POINTER -> Library  -- Library file the data-block is linked from
+  library_weak_reference: POINTER -> LibraryWeakReference  -- Weak reference to the data-block in a library .blend file this originated from. For re-use of already appended data and linked editable assets
+  asset_data: POINTER -> AssetMetaData  -- Additional data for an asset data-block
+  override_library: POINTER -> IDOverrideLibrary  -- Library override data
+  preview: POINTER -> ImagePreview  -- Preview image and icon of this data-block (always None if not supported for this type of data)
+  type: ENUM {POINT, SUN, SPOT, AREA}  -- Type of light
+  use_temperature: BOOLEAN  -- Use blackbody temperature to define a natural light color
+  color: FLOAT default=[1.0, 1.0, 1.0] range=[0.0,3.4028234663852886e+38]  -- Light color
+  temperature: FLOAT default=6500.0 range=[800.0,20000.0]  -- Light color temperature in Kelvin
+  temperature_color: FLOAT default=[0.0, 0.0, 0.0] range=[0.0,3.4028234663852886e+38]  -- Color from Temperature
+  specular_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Specular reflection multiplier
+  diffuse_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Diffuse reflection multiplier
+  transmission_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Transmission light multiplier
+  volume_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Volume light multiplier
+  use_custom_distance: BOOLEAN  -- Use custom attenuation distance instead of global light threshold
+  cutoff_distance: FLOAT default=40.0 range=[0.0,3.4028234663852886e+38]  -- Distance at which the light influence will be set to 0
+  use_shadow: BOOLEAN  -- 
+  exposure: FLOAT default=0.0 range=[-32.0,32.0]  -- Scales the power of the light exponentially, multiplying the intensity by 2^exposure
+  normalize: BOOLEAN  -- Normalize intensity by light area, for consistent total light output regardless of size and shape
+  node_tree: POINTER -> NodeTree  -- Node tree for node based lights
+  use_nodes: BOOLEAN  -- Use shader nodes to render the light
+  animation_data: POINTER -> AnimData  -- Animation data for this data-block
+  cycles: POINTER -> CyclesLightSettings  -- Cycles light settings
+  energy: FLOAT default=10.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- The energy this light would emit over its entire area if it wasn't limited by the spot angle, in units of radiant power (W)
+  shadow_buffer_clip_start: FLOAT default=0.05000000074505806 range=[9.999999974752427e-07,3.4028234663852886e+38]  -- Shadow map clip start, below which objects will not generate shadows
+  shadow_soft_size: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- Light size for ray shadow sampling (Raytraced shadows)
+  shadow_filter_radius: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Blur shadow aliasing using Percentage Closer Filtering
+  shadow_maximum_resolution: FLOAT default=0.0010000000474974513 range=[0.0,3.4028234663852886e+38]  -- Minimum size of a shadow map pixel. Higher values use less memory at the cost of shadow quality.
+  use_shadow_jitter: BOOLEAN  -- Enable jittered soft shadows to increase shadow precision (disabled in viewport unless enabled in the render settings). Has a high performance impact.
+  shadow_jitter_overblur: FLOAT default=10.0 range=[0.0,100.0]  -- Apply shadow tracing to each jittered sample to reduce under-sampling artifacts
+  use_absolute_resolution: BOOLEAN  -- Limit the resolution at 1 unit from the light origin instead of relative to the shadowed pixel
+  use_square: BOOLEAN  -- Cast a square spot light shape
+  spot_blend: FLOAT default=0.15000000596046448 range=[0.0,1.0]  -- The softness of the spotlight edge
+  spot_size: FLOAT default=0.7853981852531433 range=[0.01745329238474369,3.1415927410125732]  -- Angular diameter of the spotlight beam
+  show_cone: BOOLEAN  -- Display transparent cone in 3D view to visualize which objects are contained in it
+  use_soft_falloff: BOOLEAN  -- Apply falloff to avoid sharp edges when the light geometry intersects with other objects
+
+=== Light[AREA] (AreaLight) ===
+  # Directional area Light
+  name: STRING  -- Unique data-block ID name (within a same type and library)
+  name_full: STRING  -- Unique data-block ID name, including library one if any
+  id_type: ENUM {ACTION, ARMATURE, BRUSH, CACHEFILE, CAMERA, COLLECTION, CURVE, CURVES, FONT, GREASEPENCIL, GREASEPENCIL_V3, IMAGE, KEY, LATTICE, LIBRARY, LIGHT, LIGHT_PROBE, LINESTYLE, MASK, MATERIAL, MESH, META, MOVIECLIP, NODETREE, OBJECT, PAINTCURVE, PALETTE, PARTICLE, POINTCLOUD, SCENE, SCREEN, SOUND, SPEAKER, TEXT, TEXTURE, VOLUME, WINDOWMANAGER, WORKSPACE, WORLD}  -- Type identifier of this data-block
+  session_uid: INT default=0 range=[-2147483648,2147483647]  -- A session-wide unique identifier for the data block that remains the same across renames and internal reallocations, unchanged when reloading the file
+  deep_hash: STRING  -- Hash representing a unique version of a packed linked data and all of its dependencies
+  is_evaluated: BOOLEAN  -- Whether this ID is runtime-only, evaluated data-block, or actual data from .blend file
+  original: POINTER -> ID  -- Actual data-block from .blend file (Main database) that generated that evaluated one
+  users: INT default=0 range=[0,2147483647]  -- Number of times this data-block is referenced
+  use_fake_user: BOOLEAN  -- Save this data-block even if it has no users
+  use_extra_user: BOOLEAN  -- Indicates whether an extra user is set or not (mainly for internal/debug usages)
+  is_embedded_data: BOOLEAN  -- This data-block is not an independent one, but is actually a sub-data of another ID (typical example: root node trees or master collections)
+  is_linked_packed: BOOLEAN  -- This data-block is linked and packed into the .blend file
+  is_missing: BOOLEAN  -- This data-block is a place-holder for missing linked data (i.e. it is [an override of] a linked data that could not be found anymore)
+  is_runtime_data: BOOLEAN  -- This data-block is runtime data, i.e. it won't be saved in .blend file. Note that e.g. evaluated IDs are always runtime, so this value is only editable for data-blocks in Main data-base.
+  is_editable: BOOLEAN  -- This data-block is editable in the user interface. Linked data-blocks are not editable, except if they were loaded as editable assets.
+  tag: BOOLEAN  -- Tools can use this to tag data for their own purposes (initial state is undefined)
+  is_library_indirect: BOOLEAN  -- Is this ID block linked indirectly
+  library: POINTER -> Library  -- Library file the data-block is linked from
+  library_weak_reference: POINTER -> LibraryWeakReference  -- Weak reference to the data-block in a library .blend file this originated from. For re-use of already appended data and linked editable assets
+  asset_data: POINTER -> AssetMetaData  -- Additional data for an asset data-block
+  override_library: POINTER -> IDOverrideLibrary  -- Library override data
+  preview: POINTER -> ImagePreview  -- Preview image and icon of this data-block (always None if not supported for this type of data)
+  type: ENUM {POINT, SUN, SPOT, AREA}  -- Type of light
+  use_temperature: BOOLEAN  -- Use blackbody temperature to define a natural light color
+  color: FLOAT default=[1.0, 1.0, 1.0] range=[0.0,3.4028234663852886e+38]  -- Light color
+  temperature: FLOAT default=6500.0 range=[800.0,20000.0]  -- Light color temperature in Kelvin
+  temperature_color: FLOAT default=[0.0, 0.0, 0.0] range=[0.0,3.4028234663852886e+38]  -- Color from Temperature
+  specular_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Specular reflection multiplier
+  diffuse_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Diffuse reflection multiplier
+  transmission_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Transmission light multiplier
+  volume_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Volume light multiplier
+  use_custom_distance: BOOLEAN  -- Use custom attenuation distance instead of global light threshold
+  cutoff_distance: FLOAT default=40.0 range=[0.0,3.4028234663852886e+38]  -- Distance at which the light influence will be set to 0
+  use_shadow: BOOLEAN  -- 
+  exposure: FLOAT default=0.0 range=[-32.0,32.0]  -- Scales the power of the light exponentially, multiplying the intensity by 2^exposure
+  normalize: BOOLEAN  -- Normalize intensity by light area, for consistent total light output regardless of size and shape
+  node_tree: POINTER -> NodeTree  -- Node tree for node based lights
+  use_nodes: BOOLEAN  -- Use shader nodes to render the light
+  animation_data: POINTER -> AnimData  -- Animation data for this data-block
+  cycles: POINTER -> CyclesLightSettings  -- Cycles light settings
+  energy: FLOAT default=10.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Light energy emitted over the entire area of the light in all directions, in units of radiant power (W)
+  shadow_buffer_clip_start: FLOAT default=0.05000000074505806 range=[9.999999974752427e-07,3.4028234663852886e+38]  -- Shadow map clip start, below which objects will not generate shadows
+  shadow_soft_size: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- Light size for ray shadow sampling (Raytraced shadows)
+  shadow_filter_radius: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Blur shadow aliasing using Percentage Closer Filtering
+  shadow_maximum_resolution: FLOAT default=0.0010000000474974513 range=[0.0,3.4028234663852886e+38]  -- Minimum size of a shadow map pixel. Higher values use less memory at the cost of shadow quality.
+  use_shadow_jitter: BOOLEAN  -- Enable jittered soft shadows to increase shadow precision (disabled in viewport unless enabled in the render settings). Has a high performance impact.
+  shadow_jitter_overblur: FLOAT default=10.0 range=[0.0,100.0]  -- Apply shadow tracing to each jittered sample to reduce under-sampling artifacts
+  use_absolute_resolution: BOOLEAN  -- Limit the resolution at 1 unit from the light origin instead of relative to the shadowed pixel
+  shape: ENUM {SQUARE, RECTANGLE, DISK, ELLIPSE}  -- Shape of the area Light
+  size: FLOAT default=0.25 range=[0.0,3.4028234663852886e+38]  -- Size of the area of the area light, X direction size for rectangle shapes
+  size_y: FLOAT default=0.25 range=[0.0,3.4028234663852886e+38]  -- Size of the area of the area light in the Y direction for rectangle shapes
+  spread: FLOAT default=3.1415927410125732 range=[0.0,3.1415927410125732]  -- How widely the emitted light fans out, as in the case of a gridded softbox
+
+=== Light[SUN] (SunLight) ===
+  # Constant direction parallel ray Light
+  name: STRING  -- Unique data-block ID name (within a same type and library)
+  name_full: STRING  -- Unique data-block ID name, including library one if any
+  id_type: ENUM {ACTION, ARMATURE, BRUSH, CACHEFILE, CAMERA, COLLECTION, CURVE, CURVES, FONT, GREASEPENCIL, GREASEPENCIL_V3, IMAGE, KEY, LATTICE, LIBRARY, LIGHT, LIGHT_PROBE, LINESTYLE, MASK, MATERIAL, MESH, META, MOVIECLIP, NODETREE, OBJECT, PAINTCURVE, PALETTE, PARTICLE, POINTCLOUD, SCENE, SCREEN, SOUND, SPEAKER, TEXT, TEXTURE, VOLUME, WINDOWMANAGER, WORKSPACE, WORLD}  -- Type identifier of this data-block
+  session_uid: INT default=0 range=[-2147483648,2147483647]  -- A session-wide unique identifier for the data block that remains the same across renames and internal reallocations, unchanged when reloading the file
+  deep_hash: STRING  -- Hash representing a unique version of a packed linked data and all of its dependencies
+  is_evaluated: BOOLEAN  -- Whether this ID is runtime-only, evaluated data-block, or actual data from .blend file
+  original: POINTER -> ID  -- Actual data-block from .blend file (Main database) that generated that evaluated one
+  users: INT default=0 range=[0,2147483647]  -- Number of times this data-block is referenced
+  use_fake_user: BOOLEAN  -- Save this data-block even if it has no users
+  use_extra_user: BOOLEAN  -- Indicates whether an extra user is set or not (mainly for internal/debug usages)
+  is_embedded_data: BOOLEAN  -- This data-block is not an independent one, but is actually a sub-data of another ID (typical example: root node trees or master collections)
+  is_linked_packed: BOOLEAN  -- This data-block is linked and packed into the .blend file
+  is_missing: BOOLEAN  -- This data-block is a place-holder for missing linked data (i.e. it is [an override of] a linked data that could not be found anymore)
+  is_runtime_data: BOOLEAN  -- This data-block is runtime data, i.e. it won't be saved in .blend file. Note that e.g. evaluated IDs are always runtime, so this value is only editable for data-blocks in Main data-base.
+  is_editable: BOOLEAN  -- This data-block is editable in the user interface. Linked data-blocks are not editable, except if they were loaded as editable assets.
+  tag: BOOLEAN  -- Tools can use this to tag data for their own purposes (initial state is undefined)
+  is_library_indirect: BOOLEAN  -- Is this ID block linked indirectly
+  library: POINTER -> Library  -- Library file the data-block is linked from
+  library_weak_reference: POINTER -> LibraryWeakReference  -- Weak reference to the data-block in a library .blend file this originated from. For re-use of already appended data and linked editable assets
+  asset_data: POINTER -> AssetMetaData  -- Additional data for an asset data-block
+  override_library: POINTER -> IDOverrideLibrary  -- Library override data
+  preview: POINTER -> ImagePreview  -- Preview image and icon of this data-block (always None if not supported for this type of data)
+  type: ENUM {POINT, SUN, SPOT, AREA}  -- Type of light
+  use_temperature: BOOLEAN  -- Use blackbody temperature to define a natural light color
+  color: FLOAT default=[1.0, 1.0, 1.0] range=[0.0,3.4028234663852886e+38]  -- Light color
+  temperature: FLOAT default=6500.0 range=[800.0,20000.0]  -- Light color temperature in Kelvin
+  temperature_color: FLOAT default=[0.0, 0.0, 0.0] range=[0.0,3.4028234663852886e+38]  -- Color from Temperature
+  specular_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Specular reflection multiplier
+  diffuse_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Diffuse reflection multiplier
+  transmission_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Transmission light multiplier
+  volume_factor: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Volume light multiplier
+  use_custom_distance: BOOLEAN  -- Use custom attenuation distance instead of global light threshold
+  cutoff_distance: FLOAT default=40.0 range=[0.0,3.4028234663852886e+38]  -- Distance at which the light influence will be set to 0
+  use_shadow: BOOLEAN  -- 
+  exposure: FLOAT default=0.0 range=[-32.0,32.0]  -- Scales the power of the light exponentially, multiplying the intensity by 2^exposure
+  normalize: BOOLEAN  -- Normalize intensity by light area, for consistent total light output regardless of size and shape
+  node_tree: POINTER -> NodeTree  -- Node tree for node based lights
+  use_nodes: BOOLEAN  -- Use shader nodes to render the light
+  animation_data: POINTER -> AnimData  -- Animation data for this data-block
+  cycles: POINTER -> CyclesLightSettings  -- Cycles light settings
+  angle: FLOAT default=0.009180432185530663 range=[0.0,3.1415927410125732]  -- Angular diameter of the Sun as seen from the Earth
+  energy: FLOAT default=10.0 range=[-3.4028234663852886e+38,3.4028234663852886e+38]  -- Sunlight strength in watts per meter squared (W/m²)
+  shadow_buffer_clip_start: FLOAT default=0.05000000074505806 range=[9.999999974752427e-07,3.4028234663852886e+38]  -- Shadow map clip start, below which objects will not generate shadows
+  shadow_soft_size: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- Light size for ray shadow sampling (Raytraced shadows)
+  shadow_filter_radius: FLOAT default=1.0 range=[0.0,3.4028234663852886e+38]  -- Blur shadow aliasing using Percentage Closer Filtering
+  shadow_maximum_resolution: FLOAT default=0.0010000000474974513 range=[0.0,3.4028234663852886e+38]  -- Minimum size of a shadow map pixel. Higher values use less memory at the cost of shadow quality.
+  use_shadow_jitter: BOOLEAN  -- Enable jittered soft shadows to increase shadow precision (disabled in viewport unless enabled in the render settings). Has a high performance impact.
+  shadow_jitter_overblur: FLOAT default=10.0 range=[0.0,100.0]  -- Apply shadow tracing to each jittered sample to reduce under-sampling artifacts
+  shadow_cascade_max_distance: FLOAT default=200.0 range=[0.0,3.4028234663852886e+38]  -- End distance of the cascaded shadow map (only in perspective view)
+  shadow_cascade_count: INT default=4 range=[1,4]  -- Number of texture used by the cascaded shadow map
+  shadow_cascade_exponent: FLOAT default=0.800000011920929 range=[0.0,1.0]  -- Higher value increase resolution towards the viewpoint
+  shadow_cascade_fade: FLOAT default=0.10000000149011612 range=[0.0,1.0]  -- How smooth is the transition between each cascade
+
+=== light.cycles (CyclesLightSettings) ===
+  name: STRING  -- Unique name used in the code and scripting, can be re-defined in Python sub-classes if needed
+  max_bounces: INT default=1024 range=[0,1024]  -- Maximum number of bounces the light will contribute to the render
+  use_multiple_importance_sampling: BOOLEAN  -- Use multiple importance sampling for the light, reduces noise for area lights and sharp glossy materials
+  is_portal: BOOLEAN  -- Use this area light to guide sampling of the background, note that this will make the light invisible
+  is_caustics_light: BOOLEAN  -- Generate approximate caustics in shadows of refractive surfaces. Lights, caster and receiver objects must have shadow caustics options set to enable this
+  name: STRING  -- Unique name used in the code and scripting
+
+=== object.cycles (CyclesObjectSettings) ===
+  name: STRING  -- Unique name used in the code and scripting, can be re-defined in Python sub-classes if needed
+  use_motion_blur: BOOLEAN  -- Use motion blur for this object
+  use_deform_motion: BOOLEAN  -- Use deformation motion blur for this object
+  motion_steps: INT default=1 range=[1,7]  -- Control accuracy of motion blur, more steps gives more memory usage (actual number of steps is 2^(steps - 1))
+  use_camera_cull: BOOLEAN  -- Allow this object and its duplicators to be culled by camera space culling
+  use_distance_cull: BOOLEAN  -- Allow this object and its duplicators to be culled by distance from camera
+  shadow_terminator_offset: FLOAT default=0.0 range=[0.0,1.0]  -- Push the shadow terminator towards the light to hide artifacts on low poly geometry
+  shadow_terminator_geometry_offset: FLOAT default=0.10000000149011612 range=[0.0,1.0]  -- Offset rays from the surface to reduce shadow terminator artifact on low poly geometry. Only affects triangles at grazing angles to light
+  ao_distance: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- AO distance used for approximate global illumination (0 means use world setting)
+  is_caustics_caster: BOOLEAN  -- With refractive materials, generate approximate caustics in shadows of this object. Up to 10 bounces inside this object are taken into account. Lights, caster and receiver objects must have shadow caustics options set to enable this
+  is_caustics_receiver: BOOLEAN  -- Receive approximate caustics from refractive materials in shadows on this object. Lights, caster and receiver objects must have shadow caustics options set to enable this
+  name: STRING  -- Unique name used in the code and scripting
+  Object.visible_camera exists: True
+  Object.visible_shadow exists: True
+  Object.visible_diffuse exists: True
+  Object.visible_glossy exists: True
+  Object.visible_transmission exists: True
+  Object.visible_volume_scatter exists: True
+  Object.is_shadow_catcher exists: True
+  Object.is_holdout exists: True
+
+=== world.cycles (CyclesWorldSettings) ===
+  name: STRING  -- Unique name used in the code and scripting, can be re-defined in Python sub-classes if needed
+  is_caustics_light: BOOLEAN  -- Generate approximate caustics in shadows of refractive surfaces. Lights, caster and receiver objects must have shadow caustics options set to enable this
+  sampling_method: ENUM {NONE, AUTOMATIC, MANUAL}  -- How to sample the background light
+  sample_map_resolution: INT default=1024 range=[4,8192]  -- Importance map size is resolution x resolution/2; higher values potentially produce less noise, at the cost of memory and speed
+  max_bounces: INT default=1024 range=[0,1024]  -- Maximum number of bounces the background light will contribute to the render
+  volume_sampling: ENUM {DISTANCE, EQUIANGULAR, MULTIPLE_IMPORTANCE}  -- Sampling method to use for volumes
+  volume_interpolation: ENUM {LINEAR, CUBIC}  -- Interpolation method to use for volumes
+  volume_step_size: FLOAT default=1.0 range=[1.0000000116860974e-07,100000.0]  -- Distance between volume shader samples when rendering the volume (lower values give more accurate and detailed results, but also increased render time)
+  use_shadows: BOOLEAN  -- Enable shadow casting from the world
+  name: STRING  -- Unique name used in the code and scripting
+
+=== material.cycles (CyclesMaterialSettings) ===
+  name: STRING  -- Unique name used in the code and scripting, can be re-defined in Python sub-classes if needed
+  emission_sampling: ENUM {NONE, AUTO, FRONT, BACK, FRONT_BACK}  -- Sampling strategy for emissive surfaces
+  use_bump_map_correction: BOOLEAN  -- Apply corrections to solve shadow terminator artifacts caused by bump mapping
+  volume_sampling: ENUM {DISTANCE, EQUIANGULAR, MULTIPLE_IMPORTANCE}  -- Sampling method to use for volumes
+  volume_interpolation: ENUM {LINEAR, CUBIC}  -- Interpolation method to use for smoke/fire volumes
+  volume_step_rate: FLOAT default=1.0 range=[0.0010000000474974513,1000.0]  -- Scale the distance between volume shader samples when rendering the volume (lower values give more accurate and detailed results, but also increased render time)
+  name: STRING  -- Unique name used in the code and scripting
+
+=== Material (Material) ===
+  # Material data-block to define the appearance of geometric objects for rendering
+  name: STRING  -- Unique data-block ID name (within a same type and library)
+  name_full: STRING  -- Unique data-block ID name, including library one if any
+  id_type: ENUM {ACTION, ARMATURE, BRUSH, CACHEFILE, CAMERA, COLLECTION, CURVE, CURVES, FONT, GREASEPENCIL, GREASEPENCIL_V3, IMAGE, KEY, LATTICE, LIBRARY, LIGHT, LIGHT_PROBE, LINESTYLE, MASK, MATERIAL, MESH, META, MOVIECLIP, NODETREE, OBJECT, PAINTCURVE, PALETTE, PARTICLE, POINTCLOUD, SCENE, SCREEN, SOUND, SPEAKER, TEXT, TEXTURE, VOLUME, WINDOWMANAGER, WORKSPACE, WORLD}  -- Type identifier of this data-block
+  session_uid: INT default=0 range=[-2147483648,2147483647]  -- A session-wide unique identifier for the data block that remains the same across renames and internal reallocations, unchanged when reloading the file
+  deep_hash: STRING  -- Hash representing a unique version of a packed linked data and all of its dependencies
+  is_evaluated: BOOLEAN  -- Whether this ID is runtime-only, evaluated data-block, or actual data from .blend file
+  original: POINTER -> ID  -- Actual data-block from .blend file (Main database) that generated that evaluated one
+  users: INT default=0 range=[0,2147483647]  -- Number of times this data-block is referenced
+  use_fake_user: BOOLEAN  -- Save this data-block even if it has no users
+  use_extra_user: BOOLEAN  -- Indicates whether an extra user is set or not (mainly for internal/debug usages)
+  is_embedded_data: BOOLEAN  -- This data-block is not an independent one, but is actually a sub-data of another ID (typical example: root node trees or master collections)
+  is_linked_packed: BOOLEAN  -- This data-block is linked and packed into the .blend file
+  is_missing: BOOLEAN  -- This data-block is a place-holder for missing linked data (i.e. it is [an override of] a linked data that could not be found anymore)
+  is_runtime_data: BOOLEAN  -- This data-block is runtime data, i.e. it won't be saved in .blend file. Note that e.g. evaluated IDs are always runtime, so this value is only editable for data-blocks in Main data-base.
+  is_editable: BOOLEAN  -- This data-block is editable in the user interface. Linked data-blocks are not editable, except if they were loaded as editable assets.
+  tag: BOOLEAN  -- Tools can use this to tag data for their own purposes (initial state is undefined)
+  is_library_indirect: BOOLEAN  -- Is this ID block linked indirectly
+  library: POINTER -> Library  -- Library file the data-block is linked from
+  library_weak_reference: POINTER -> LibraryWeakReference  -- Weak reference to the data-block in a library .blend file this originated from. For re-use of already appended data and linked editable assets
+  asset_data: POINTER -> AssetMetaData  -- Additional data for an asset data-block
+  override_library: POINTER -> IDOverrideLibrary  -- Library override data
+  preview: POINTER -> ImagePreview  -- Preview image and icon of this data-block (always None if not supported for this type of data)
+  surface_render_method: ENUM {DITHERED, BLENDED}  -- Controls the blending and the compatibility with certain features
+  displacement_method: ENUM {BUMP, DISPLACEMENT, BOTH}  -- Method to use for the displacement
+  blend_method: ENUM {OPAQUE, CLIP, HASHED, BLEND}  -- Blend Mode for Transparent Faces (Deprecated: use 'surface_render_method')
+  alpha_threshold: FLOAT default=0.5 range=[0.0,1.0]  -- A pixel is rendered only if its alpha value is above this threshold
+  use_transparency_overlap: BOOLEAN  -- Render multiple transparent layers (may introduce transparency sorting problems)
+  show_transparent_back: BOOLEAN  -- Render multiple transparent layers (may introduce transparency sorting problems) (Deprecated: use 'use_tranparency_overlap')
+  use_backface_culling: BOOLEAN  -- Use back face culling to hide the back side of faces
+  use_backface_culling_shadow: BOOLEAN  -- Use back face culling when casting shadows
+  use_backface_culling_lightprobe_volume: BOOLEAN  -- Consider material single sided for light probe volume capture. Additionally helps rejecting probes inside the object to avoid light leaks.
+  use_transparent_shadow: BOOLEAN  -- Use transparent shadows for this material if it contains a Transparent BSDF, disabling will render faster but not give accurate shadows
+  use_raytrace_refraction: BOOLEAN  -- Use raytracing to determine transmitted color instead of using only light probes. This prevents the surface from contributing to the lighting of surfaces not using this setting.
+  use_screen_refraction: BOOLEAN  -- Use raytracing to determine transmitted color instead of using only light probes. This prevents the surface from contributing to the lighting of surfaces not using this setting. Deprecated: use 'use_raytrace_refraction'.
+  use_sss_translucency: BOOLEAN  -- Add translucency effect to subsurface (Deprecated)
+  refraction_depth: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- Approximate the thickness of the object to compute two refraction events (0 is disabled) (Deprecated)
+  thickness_mode: ENUM {SPHERE, SLAB}  -- Approximation used to model the light interactions inside the object
+  use_thickness_from_shadow: BOOLEAN  -- Use the shadow maps from shadow casting lights to refine the thickness defined by the material node tree
+  volume_intersection_method: ENUM {FAST, ACCURATE}  -- Determines which inner part of the mesh will produce volumetric effect
+  max_vertex_displacement: FLOAT default=0.0 range=[0.0,3.4028234663852886e+38]  -- The max distance a vertex can be displaced. Displacements over this threshold may cause visibility issues.
+  preview_render_type: ENUM {FLAT, SPHERE, CUBE, HAIR, SHADERBALL, CLOTH, FLUID}  -- Type of preview render
+  use_preview_world: BOOLEAN  -- Use the current world background to light the preview render
+  pass_index: INT default=0 range=[0,32767]  -- Index number for the "Material Index" render pass
+  node_tree: POINTER -> NodeTree  -- Node tree for node based materials
+  use_nodes: BOOLEAN  -- Use shader nodes to render the material
+  animation_data: POINTER -> AnimData  -- Animation data for this data-block
+  texture_paint_images: COLLECTION  -- Texture images used for texture painting
+  texture_paint_slots: COLLECTION  -- Texture slots defining the mapping and influence of textures
+  paint_active_slot: INT default=0 range=[0,32767]  -- Index of active texture paint slot
+  paint_clone_slot: INT default=0 range=[0,32767]  -- Index of clone texture paint slot
+  diffuse_color: FLOAT default=[0.800000011920929, 0.800000011920929, 0.800000011920929, 1.0] range=[0.0,3.4028234663852886e+38]  -- Diffuse color of the material
+  specular_color: FLOAT default=[1.0, 1.0, 1.0] range=[0.0,3.4028234663852886e+38]  -- Specular color of the material
+  roughness: FLOAT default=0.4000000059604645 range=[0.0,1.0]  -- Roughness of the material
+  specular_intensity: FLOAT default=0.5 range=[0.0,1.0]  -- How intense (bright) the specular reflection is
+  metallic: FLOAT default=0.0 range=[0.0,1.0]  -- Amount of mirror reflection for raytrace
+  line_color: FLOAT default=[0.0, 0.0, 0.0, 0.0] range=[0.0,3.4028234663852886e+38]  -- Line color used for Freestyle line rendering
+  line_priority: INT default=0 range=[0,32767]  -- The line color of a higher priority is used at material boundaries
+  grease_pencil: POINTER -> MaterialGPencilStyle  -- Grease Pencil color settings for material
+  is_grease_pencil: BOOLEAN  -- True if this material has Grease Pencil data
+  lineart: POINTER -> MaterialLineArt  -- Line Art settings for material
+  cycles: POINTER -> CyclesMaterialSettings  -- Cycles material settings
