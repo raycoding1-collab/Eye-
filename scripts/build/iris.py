@@ -237,13 +237,13 @@ class Iris:
         V = self.v[:, None]; VC = self.vc[None, :]
         vp = np.where(V < VC, 0.30 * V / VC, 0.30 + 0.70 * (V - VC) / (1 - VC))
         stops = np.array([
-            (0.00, .38, .58, .84), (0.20, .45, .66, .90), (0.30, .50, .68, .90), (0.36, .30, .56, .92),
-            (0.55, .14, .40, .86), (0.72, .055, .21, .62), (0.85, .018, .065, .24), (0.93, .006, .02, .07),
+            (0.00, .34, .56, .88), (0.20, .40, .64, .93), (0.30, .44, .66, .92), (0.36, .20, .48, .94),
+            (0.55, .08, .32, .90), (0.72, .035, .17, .66), (0.85, .012, .055, .26), (0.93, .005, .018, .07),
             (1.00, .003, .006, .02)])
         alb = np.stack([np.interp(vp, stops[:, 0], stops[:, c]) for c in (1, 2, 3)], -1)
         smooth = gaussian_filter(self.H, sigma=(self.NV * 0.015, self.NT * 0.006), mode=('nearest', 'wrap'))
         crest = np.clip((self.H - smooth) / 0.05, -1, 1)
-        ice = np.array([0.66, 0.82, 0.97])
+        ice = np.array([0.58, 0.78, 0.98])
         wpos = np.clip(crest, 0, 1)[..., None] * 0.5 * (1 - smoothstep(0.7, 0.9, vp))[..., None]
         alb = alb + wpos * (ice - alb)
         alb *= (1 + 0.6 * np.clip(crest, -1, 0))[..., None]

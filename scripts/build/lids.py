@@ -40,16 +40,23 @@ def margin_z(x, upper):
     return zb - 6.15 * beta_bump(u, 0.95, 0.75) * (1 + 0.012 * np.sin(9.0 * u + 1.3))
 
 
+RHO0, SOCK_L = 9.0, 4.0
+
+
+def socket_y(rho):
+    """Depth of the tear-film sphere, continued smoothly beyond rho0 = 9 mm with decreasing slope (no kink):
+    the lids drape on the globe, then the skin levels off toward the canthi and orbit."""
+    rho = np.asarray(rho, float)
+    y0 = -math.sqrt(RF ** 2 - RHO0 ** 2); s0 = RHO0 / -y0
+    t = np.clip(rho - RHO0, 0, SOCK_L)
+    ext = y0 + s0 * t - 0.5 * s0 / SOCK_L * t * t
+    return np.where(rho <= RHO0, -np.sqrt(np.clip(RF ** 2 - rho ** 2, 0, None)), ext)
+
+
 def posterior_edge(x, upper):
-    """3D posterior lid-margin edge (on the tear film where the globe is there; continued smoothly beyond)."""
+    """3D posterior lid-margin edge, on the tear film (socket continuation toward the canthi)."""
     z = margin_z(x, upper)
-    rho2 = x * x + z * z
-    lim = (RF - 0.35) ** 2
-    y_on = -np.sqrt(np.clip(RF ** 2 - np.minimum(rho2, lim), 0, None))
-    # beyond the globe silhouette (toward the canthi) continue along the tangent, bending gently forward
-    excess = np.sqrt(np.clip(rho2 - lim, 0, None))
-    y = y_on - 0.35 * excess
-    return np.stack([x, y, z], -1)
+    return np.stack([x, socket_y(np.hypot(x, z)), z], -1)
 
 
 PROFILE_UPPER = np.array([
@@ -146,9 +153,10 @@ def skin_heightfield(res=0.045, xr=(-24.0, 20.0), zr=(-16.0, 16.5), seed=SEED):
     from scipy.ndimage import gaussian_filter
     lump = gaussian_filter(rng.normal(size=X.shape), sigma=40 / (res / 0.045)); lump /= lump.std()
     h = h + 0.12 * lump * smoothstep(1.0, 3.0, d)
-    yg, yface = base_surface(X, Z)
-    w = smoothstep(5.5, 12.0, d)
-    Y = (1 - w) * (yg - h) + w * np.minimum(yface, yg - h)
+    yg = socket_y(np.hypot(X, Z))
+    # nose bridge rises medially, brow comes forward above the crease
+    fwd = 0.30 * np.clip(-X - 13.0, 0, None) + 0.18 * np.clip(Z - 9.5, 0, None) * upper
+    Y = yg - h - fwd
     return X, Y, Z, d, upper, u
 
 
@@ -258,7 +266,7 @@ def plica(name):
 
 
 # ------------------------------------------------------------------ materials
-def skin_material(name="skin", base=(0.56, 0.37, 0.29)):
+def skin_material(name="skin", base=(0.47, 0.34, 0.28)):
     """Thin eyelid skin: random-walk skin SSS, pores, fine creases parallel to the margin, broken oily sheen,
     pink wet margin. 'lid_a' (mm from posterior margin) drives the zones."""
     m, nt, out = new_material(name)
@@ -273,7 +281,7 @@ def skin_material(name="skin", base=(0.56, 0.37, 0.29)):
     blot = node(nt, 'ShaderNodeMapRange', **{'To Min': 0.86, 'To Max': 1.10}); lnk(nt, n_bl.outputs['Fac'], blot.inputs['Value'])
     sk = node(nt, 'ShaderNodeVectorMath', _operation='SCALE'); sk.inputs[0].default_value = base
     lnk(nt, blot.outputs[0], sk.inputs['Scale'])
-    muc = node(nt, 'ShaderNodeRGB'); muc.outputs[0].default_value = (0.50, 0.17, 0.14, 1)
+    muc = node(nt, 'ShaderNodeRGB'); muc.outputs[0].default_value = (0.46, 0.22, 0.19, 1)
     col = node(nt, 'ShaderNodeMix', _data_type='RGBA')
     lnk(nt, wet.outputs[0], col.inputs[0]); lnk(nt, sk.outputs[0], col.inputs[6]); lnk(nt, muc.outputs[0], col.inputs[7])
     # micro relief: pores (voronoi pits) + creases (stretched noise) ; strength fades on the wet margin
@@ -301,8 +309,8 @@ def skin_material(name="skin", base=(0.56, 0.37, 0.29)):
     lnk(nt, col.outputs[2], p.inputs['Base Color'])
     lnk(nt, rmix.outputs[0], p.inputs['Roughness'])
     p.inputs['Subsurface Weight'].default_value = 1.0
-    p.inputs['Subsurface Radius'].default_value = (1.0, 0.36, 0.16)
-    p.inputs['Subsurface Scale'].default_value = 0.0009
+    p.inputs['Subsurface Radius'].default_value = (1.0, 0.42, 0.22)
+    p.inputs['Subsurface Scale'].default_value = 0.0005
     p.inputs['IOR'].default_value = 1.42
     p.inputs['Specular IOR Level'].default_value = 0.55
     lnk(nt, bump.outputs[0], p.inputs['Normal'])
@@ -316,7 +324,7 @@ def caruncle_material():
     n1 = node(nt, 'ShaderNodeTexNoise', Scale=3000.0, Detail=5.0, Roughness=0.6); lnk(nt, tc.outputs['Object'], n1.inputs['Vector'])
     bump = node(nt, 'ShaderNodeBump', Strength=0.25, Distance=0.00003); lnk(nt, n1.outputs['Fac'], bump.inputs['Height'])
     p = node(nt, 'ShaderNodeBsdfPrincipled')
-    p.inputs['Base Color'].default_value = (0.62, 0.24, 0.21, 1)
+    p.inputs['Base Color'].default_value = (0.52, 0.29, 0.26, 1)
     p.inputs['Subsurface Weight'].default_value = 1.0
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.3, 0.2)
     p.inputs['Subsurface Scale'].default_value = 0.0012
@@ -332,7 +340,7 @@ def caruncle_material():
 def plica_material():
     m, nt, out = new_material("plica")
     p = node(nt, 'ShaderNodeBsdfPrincipled')
-    p.inputs['Base Color'].default_value = (0.66, 0.40, 0.36, 1)
+    p.inputs['Base Color'].default_value = (0.58, 0.42, 0.39, 1)
     p.inputs['Subsurface Weight'].default_value = 1.0
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.4, 0.3)
     p.inputs['Subsurface Scale'].default_value = 0.0006
@@ -359,7 +367,7 @@ def face_proxies(coll, mat):
 def conjunctiva_material():
     m, nt, out = new_material("conjunctiva_fornix")
     p = node(nt, 'ShaderNodeBsdfPrincipled')
-    p.inputs['Base Color'].default_value = (0.55, 0.26, 0.23, 1)
+    p.inputs['Base Color'].default_value = (0.44, 0.27, 0.25, 1)
     p.inputs['Subsurface Weight'].default_value = 1.0
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.35, 0.25)
     p.inputs['Subsurface Scale'].default_value = 0.0008

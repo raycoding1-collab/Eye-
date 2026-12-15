@@ -88,7 +88,7 @@ def photographer(coll=None):
 
 
 # --------------------------------------------------------------------------- A: AJAR
-def rig_ajar(sc, coll=None, key_energy=900.0):
+def rig_ajar(sc, coll=None, key_energy=900.0, key_az=85.0):
     """A dark stone room. The only light: a door left ajar 2.5 m away on the temporal side, a 6 cm gap onto a
     sunlit (4300 K) courtyard wall. Far behind the viewer, a dim corridor doorway (cool daylight, ~1/300)."""
     world_black(sc)
@@ -99,7 +99,7 @@ def rig_ajar(sc, coll=None, key_energy=900.0):
     objs = [box("floor", (0, -1.5, -1.55), (W, D, 0.05), floor, coll), box("ceiling", (0, -1.5, Hh - 1.55), (W, D, 0.05), wall, coll),
             box("wall_back", (0, -1.5 - D / 2, 0.15), (W, 0.05, Hh), wall, coll), box("wall_front", (0, -1.5 + D / 2, 0.15), (W, 0.05, Hh), wall, coll),
             box("wall_nasal", (-W / 2, -1.5, 0.15), (0.05, D, Hh), wall, coll)]
-    d = direction(82, 4) * 2.5
+    d = direction(key_az, 3) * 2.5
     gx = d.x  # temporal wall plane at x = gx (door in it)
     gap_y, gap_w, door_w = d.y, 0.06, 0.9
     # temporal wall with a doorway, door panel standing almost closed (6 cm gap on its hinge-free side)
@@ -108,12 +108,15 @@ def rig_ajar(sc, coll=None, key_energy=900.0):
              box("door_lintel", (gx + 0.03, gap_y, 1.25), (0.05, door_w + 0.1, 0.9), wall, coll),
              box("door_panel", (gx - 0.01, gap_y - gap_w / 2 - (door_w - gap_w) / 2, -0.5), (0.04, door_w - gap_w, 2.1), door, coll)]
     # sunlit courtyard wall seen through the gap: the key
-    key = area("key_gap", (gx + 0.06, gap_y + 0.0, -0.5 + 0.05), (gx - 1, gap_y, -0.5 + 0.05), gap_w, 2.0, key_energy, 4300, coll, spread=150)
+    # only a 1.2 m band of the courtyard wall is in sun (eye level +-): that patch, seen through the gap, is the key
+    key = area("key_gap", (gx + 0.06, gap_y + 0.0, d.z), (gx - 1, gap_y, d.z), gap_w, 1.2, key_energy * 0.6, 4300, coll, spread=150)
     key.rotation_euler = (0, math.radians(-90), 0)
     key.rotation_euler = Vector((-1, 0, 0)).to_track_quat('-Z', 'Y').to_euler()
     # floor stripe of sunlight is produced naturally by the key through the gap
     # corridor doorway far behind the viewer (frontal, -Y), cool, very dim
-    corr = area("corridor", (0.6, -1.5 - D / 2 + 0.08, -0.45), (0.6, 0, -0.45), 0.95, 2.1, 20.0, 9000, coll, spread=120)
+    # a tall archway at the end of the hall far behind the viewer (overcast daylight): in the cornea it frames the
+    # photographer's silhouette over the pupil
+    corr = area("archway", (-0.25, -1.5 - D / 2 + 0.08, 0.35), (-0.25, 0, 0.35), 3.2, 3.2, 95.0, 6500, coll, spread=120)
     return {'key': key, 'fill': corr}
 
 
