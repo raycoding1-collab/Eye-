@@ -37,7 +37,12 @@ PUPIL_ELLIPSE_ANGLE = 0.6      # rad
 
 # Camera: 100 mm macro at ~1:1, modelled by its entrance pupil distance and field of view.
 CAM_DIST = 190.0               # entrance pupil to iris, mm
-FIELD_W = 32.0                 # mm across the frame (16:9 -> 18 mm tall)
+FIELD_W = 30.0                 # mm across the frame (16:9 -> 16.9 mm tall; iris ~2/3 of the height)
 SENSOR_W = 36.0
 FSTOP_NOMINAL = 8.0
 MAGNIFICATION = SENSOR_W / FIELD_W   # 1.125
+
+# Focus: the cornea images the iris to a virtual image ~2.71 mm behind the apex (paraxial trace through both
+# corneal surfaces from an iris 3.25 mm behind the apex, magnification ~1.14). A macro lens focuses on that
+# virtual image, not on the physical iris.
+FOCUS_Y = CORNEA_APEX_Y + 2.71

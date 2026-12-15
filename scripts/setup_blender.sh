@@ -5,5 +5,5 @@ set -euo pipefail
 VENV="${1:-/home/user/bvenv}"
 python3.13 -m venv "$VENV"
 "$VENV/bin/pip" install -q --upgrade pip
-"$VENV/bin/pip" install -q bpy==5.3.1 numpy pillow scipy
+"$VENV/bin/pip" install -q bpy==5.3.1 numpy pillow scipy matplotlib
 "$VENV/bin/python" -c "import bpy; print('Blender', bpy.app.version_string, bpy.app.build_hash.decode())"

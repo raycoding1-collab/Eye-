@@ -23,7 +23,7 @@ def macro_camera(target_mm, view_dir=(0, -1, 0), dist=CAM_DIST, field_w=FIELD_W,
     A = dist * m / (fstop * (1 + m))          # entrance pupil diameter, mm
     cd.dof.use_dof = True
     fpt = Vector(focus_mm) * MM if focus_mm is not None else t
-    cd.dof.focus_distance = (cam.location - fpt).dot(-d) if focus_mm is not None else dist * MM
+    cd.dof.focus_distance = (cam.location - fpt).dot(d) if focus_mm is not None else dist * MM
     cd.dof.aperture_fstop = cd.lens / A
     cd.dof.aperture_blades = 9
     cd.dof.aperture_rotation = math.radians(11)
