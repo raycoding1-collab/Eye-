@@ -190,7 +190,7 @@ class Iris:
         # 7. Fuchs crypts: ragged holes down to the posterior layer
         Cr = np.zeros((NV, NT))
         self.crypts = []
-        specs = [(58, (0.03, 0.20), (0.16, 0.40), (0.20, 0.55)), (95, (0.58, 0.86), (0.06, 0.16), (0.08, 0.24))]
+        specs = [(46, (0.02, 0.34), (0.10, 0.42), (0.16, 0.60)), (85, (0.50, 0.86), (0.05, 0.17), (0.07, 0.26))]
         for n, (va, vb), (wa, wb), (la, lb) in specs:
             for k in range(n):
                 th0 = rng.uniform(0, 2 * np.pi)

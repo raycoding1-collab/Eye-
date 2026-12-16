@@ -53,7 +53,7 @@ def lash_set(upper, rng, npts=26):
     u = (xs - MEDIAL[0]) / span
     # lengths (mm): longest in the central-lateral third
     bell = np.exp(-((u - 0.58) / 0.30) ** 2)
-    L = (6.0 + 2.8 * bell if upper else 3.6 + 2.0 * bell) * rng.uniform(0.8, 1.15, n)
+    L = (6.0 + 2.8 * bell if upper else 2.8 + 1.6 * bell) * rng.uniform(0.75, 1.15, n)
     L *= np.where(rows == 2, 0.8, 1.0)
     # initial direction: out of the margin, slightly toward the fissure; fan toward the canthi
     d = nrm - (0.40 if upper else 0.25) * b
@@ -77,14 +77,14 @@ def lash_set(upper, rng, npts=26):
     # clumps: groups of 2-4 neighbours whose tips converge
     order = np.argsort(xs); i = 0
     while i < n:
-        g = rng.integers(1, 5)
+        g = rng.integers(2, 6)
         idx = order[i:i + g]; i += g
-        if len(idx) < 2 or rng.random() > 0.6:
+        if len(idx) < 2 or rng.random() > 0.75:
             continue
         mean = pts[idx].mean(0)
         wcl = rng.uniform(0.35, 0.75) * (s ** 1.6)[None, :, None]
         pts[idx] = pts[idx] * (1 - wcl) + mean[None] * wcl
-    r0 = (rng.uniform(0.045, 0.065, n) if upper else rng.uniform(0.032, 0.048, n))
+    r0 = (rng.uniform(0.045, 0.065, n) if upper else rng.uniform(0.026, 0.040, n))
     radii = r0[:, None] * (1 - 0.92 * s[None] ** 1.15) + 0.002
     return [p * MM for p in pts], [r * MM for r in radii]
 

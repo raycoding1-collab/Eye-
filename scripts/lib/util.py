@@ -128,11 +128,11 @@ def render_settings(sc, w, h, samples, threshold=0.01, denoise=True, guiding=Fal
     c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'
     c.denoising_prefilter = 'ACCURATE'
     c.denoising_quality = 'HIGH'
-    c.max_bounces = 24
-    c.diffuse_bounces = 4
-    c.glossy_bounces = 12
-    c.transmission_bounces = 24
-    c.transparent_max_bounces = 32
+    c.max_bounces = 16
+    c.diffuse_bounces = 3
+    c.glossy_bounces = 8
+    c.transmission_bounces = 16
+    c.transparent_max_bounces = 16
     c.volume_bounces = 2
     c.caustics_reflective = True
     c.caustics_refractive = True

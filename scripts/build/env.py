@@ -88,7 +88,7 @@ def photographer(coll=None):
 
 
 # --------------------------------------------------------------------------- A: AJAR
-def rig_ajar(sc, coll=None, key_energy=900.0, key_az=85.0):
+def rig_ajar(sc, coll=None, key_energy=900.0, key_az=86.0):
     """A dark stone room. The only light: a door left ajar 2.5 m away on the temporal side, a 6 cm gap onto a
     sunlit (4300 K) courtyard wall. Far behind the viewer, a dim corridor doorway (cool daylight, ~1/300)."""
     world_black(sc)
@@ -116,7 +116,7 @@ def rig_ajar(sc, coll=None, key_energy=900.0, key_az=85.0):
     # corridor doorway far behind the viewer (frontal, -Y), cool, very dim
     # a tall archway at the end of the hall far behind the viewer (overcast daylight): in the cornea it frames the
     # photographer's silhouette over the pupil
-    corr = area("archway", (-0.25, -1.5 - D / 2 + 0.08, 0.35), (-0.25, 0, 0.35), 3.2, 3.2, 95.0, 6500, coll, spread=120)
+    corr = area("archway", (-0.25, -1.5 - D / 2 + 0.08, 0.35), (-0.25, 0, 0.35), 3.2, 3.2, 75.0, 6500, coll, spread=120)
     return {'key': key, 'fill': corr}
 
 

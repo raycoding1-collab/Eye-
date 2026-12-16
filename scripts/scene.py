@@ -75,11 +75,10 @@ def main():
         x0, y0, x1, y1 = map(float, a.crop.split(','))
         util.set_border(sc, x0, 1 - y1, x1, 1 - y0, crop=True)
     if a.exr:
-        sc.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'
+        sc.render.image_settings.file_format = 'OPEN_EXR'      # single layer: denoised beauty, scene-linear
         sc.render.image_settings.color_depth = '32'
         sc.render.image_settings.exr_codec = 'ZIP'
-        vl = sc.view_layers[0]
-        vl.use_pass_denoising_data = True
+        sc.render.image_settings.color_mode = 'RGBA'
     util.render(sc, a.out)
 
 

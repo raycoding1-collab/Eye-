@@ -266,7 +266,7 @@ def plica(name):
 
 
 # ------------------------------------------------------------------ materials
-def skin_material(name="skin", base=(0.47, 0.34, 0.28)):
+def skin_material(name="skin", base=(0.38, 0.26, 0.205)):
     """Thin eyelid skin: random-walk skin SSS, pores, fine creases parallel to the margin, broken oily sheen,
     pink wet margin. 'lid_a' (mm from posterior margin) drives the zones."""
     m, nt, out = new_material(name)
@@ -284,24 +284,33 @@ def skin_material(name="skin", base=(0.47, 0.34, 0.28)):
     muc = node(nt, 'ShaderNodeRGB'); muc.outputs[0].default_value = (0.46, 0.22, 0.19, 1)
     col = node(nt, 'ShaderNodeMix', _data_type='RGBA')
     lnk(nt, wet.outputs[0], col.inputs[0]); lnk(nt, sk.outputs[0], col.inputs[6]); lnk(nt, muc.outputs[0], col.inputs[7])
-    # micro relief: pores (voronoi pits) + creases (stretched noise) ; strength fades on the wet margin
-    vor = node(nt, 'ShaderNodeTexVoronoi', Scale=9000.0, Randomness=1.0, _feature='F1')
+    # micro relief: pores (voronoi pits), crinkles running along the lid (stretched across), fine cross-hatch
+    vor = node(nt, 'ShaderNodeTexVoronoi', Scale=8000.0, Randomness=1.0, _feature='F1')
     lnk(nt, tc.outputs['Object'], vor.inputs['Vector'])
-    pore = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.0, 'From Max': 0.35, 'To Min': -1.0, 'To Max': 0.0},
+    pore = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.0, 'From Max': 0.32, 'To Min': -1.0, 'To Max': 0.0},
                 _interpolation_type='SMOOTHSTEP'); lnk(nt, vor.outputs['Distance'], pore.inputs['Value'])
-    mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (900.0, 900.0, 9000.0)
+    mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (700.0, 700.0, 4200.0)
     lnk(nt, tc.outputs['Object'], mp.inputs['Vector'])
-    cre = node(nt, 'ShaderNodeTexNoise', Scale=1.0, Detail=5.0, Roughness=0.6, Distortion=0.4)
+    cre = node(nt, 'ShaderNodeTexNoise', Scale=1.0, Detail=6.0, Roughness=0.62, Distortion=0.6)
     lnk(nt, mp.outputs[0], cre.inputs['Vector'])
-    hsum = node(nt, 'ShaderNodeMath', _operation='MULTIPLY_ADD'); lnk(nt, cre.outputs['Fac'], hsum.inputs[0])
-    hsum.inputs[1].default_value = 0.8; lnk(nt, pore.outputs[0], hsum.inputs[2])
-    bstr = node(nt, 'ShaderNodeMapRange', **{'To Min': 0.35, 'To Max': 0.05}); lnk(nt, wet.outputs[0], bstr.inputs['Value'])
-    bump = node(nt, 'ShaderNodeBump', Distance=0.00003)
+    crr = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.35, 'From Max': 0.65, 'To Min': -1.0, 'To Max': 1.0})
+    lnk(nt, cre.outputs['Fac'], crr.inputs['Value'])
+    mp2 = node(nt, 'ShaderNodeMapping'); mp2.inputs['Scale'].default_value = (5200.0, 1300.0, 1300.0)
+    mp2.inputs['Rotation'].default_value = (0.0, 0.0, 0.5)
+    lnk(nt, tc.outputs['Object'], mp2.inputs['Vector'])
+    hat = node(nt, 'ShaderNodeTexNoise', Scale=1.0, Detail=3.0, Roughness=0.5)
+    lnk(nt, mp2.outputs[0], hat.inputs['Vector'])
+    h1 = node(nt, 'ShaderNodeMath', _operation='MULTIPLY_ADD'); lnk(nt, crr.outputs[0], h1.inputs[0]); h1.inputs[1].default_value = 1.0
+    lnk(nt, pore.outputs[0], h1.inputs[2])
+    hsum = node(nt, 'ShaderNodeMath', _operation='MULTIPLY_ADD'); lnk(nt, hat.outputs['Fac'], hsum.inputs[0])
+    hsum.inputs[1].default_value = 0.5; lnk(nt, h1.outputs[0], hsum.inputs[2])
+    bstr = node(nt, 'ShaderNodeMapRange', **{'To Min': 0.9, 'To Max': 0.08}); lnk(nt, wet.outputs[0], bstr.inputs['Value'])
+    bump = node(nt, 'ShaderNodeBump', Distance=0.00004)
     lnk(nt, bstr.outputs[0], bump.inputs['Strength']); lnk(nt, hsum.outputs[0], bump.inputs['Height'])
     # roughness: oily, broken highlights on skin; wet margin very smooth
     n_r = node(nt, 'ShaderNodeTexNoise', Scale=600.0, Detail=6.0, Roughness=0.7)
     lnk(nt, tc.outputs['Object'], n_r.inputs['Vector'])
-    rr = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.35, 'From Max': 0.65, 'To Min': 0.26, 'To Max': 0.58})
+    rr = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.38, 'From Max': 0.62, 'To Min': 0.22, 'To Max': 0.62})
     lnk(nt, n_r.outputs['Fac'], rr.inputs['Value'])
     rmix = node(nt, 'ShaderNodeMix', _data_type='FLOAT'); lnk(nt, wet.outputs[0], rmix.inputs['Factor'])
     lnk(nt, rr.outputs[0], rmix.inputs['A']); rmix.inputs['B'].default_value = 0.06
@@ -367,10 +376,10 @@ def face_proxies(coll, mat):
 def conjunctiva_material():
     m, nt, out = new_material("conjunctiva_fornix")
     p = node(nt, 'ShaderNodeBsdfPrincipled')
-    p.inputs['Base Color'].default_value = (0.44, 0.27, 0.25, 1)
+    p.inputs['Base Color'].default_value = (0.36, 0.25, 0.235, 1)
     p.inputs['Subsurface Weight'].default_value = 1.0
-    p.inputs['Subsurface Radius'].default_value = (1.0, 0.35, 0.25)
-    p.inputs['Subsurface Scale'].default_value = 0.0008
+    p.inputs['Subsurface Radius'].default_value = (1.0, 0.45, 0.35)
+    p.inputs['Subsurface Scale'].default_value = 0.0004
     p.inputs['Roughness'].default_value = 0.3
     p.inputs['Coat Weight'].default_value = 1.0; p.inputs['Coat Roughness'].default_value = 0.04
     lnk(nt, p.outputs[0], out.inputs['Surface'])

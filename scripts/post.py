@@ -64,6 +64,14 @@ def halation(rgb, strength, width):
     return rgb[..., :3] + strength * g[..., None] * tint
 
 
+def vignette(rgb, stops=0.8):
+    """Natural light falloff of a 100 mm macro lens at ~1:1 (cos^4 plus mechanical), ~0.8 stop in the corners."""
+    h, w, _ = rgb.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (w / 2)) / np.hypot(1, h / w)
+    return rgb * (2.0 ** (-stops * r ** 2.2))[..., None]
+
+
 def grain(rgb, amount, seed=SEED):
     rng = np.random.default_rng(seed)
     h, w, _ = rgb.shape
@@ -98,6 +106,7 @@ def finish(inp, outbase, hal, gr, look, exposure):
     a = load_exr(inp)
     rgb = a[..., :3].astype(np.float32)
     w = rgb.shape[1]
+    rgb = vignette(rgb)
     if hal > 0:
         rgb = halation(rgb, hal, w)
     if gr > 0:
