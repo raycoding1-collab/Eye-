@@ -183,21 +183,22 @@ def tearfilm_unevenness(ob, amp_um=0.25, seed=11):
     nrm = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("normal", nrm); nrm = nrm.reshape(-1, 3)
     d = np.zeros(len(co))
     for k in range(24):
-        kv = rng.normal(size=3); kv /= np.linalg.norm(kv); f = rng.uniform(250, 1400)  # cycles per metre
+        kv = rng.normal(size=3); kv /= np.linalg.norm(kv); f = rng.uniform(330, 2000)  # cycles per metre (0.5-3 mm)
         d += np.sin(co @ kv * f * 2 * np.pi + rng.uniform(0, 6.28)) / np.sqrt(f / 250)
     d *= amp_um * 1e-6 / d.std()
     co += nrm * d[:, None] * -1.0
     me.vertices.foreach_set("co", co.astype(np.float32).ravel()); me.update()
 
-def build(coll=None, nt=1024, mnee=False, posterior=True, lens=True, uneven=False):
+def build(coll=None, nt=1024, mnee=False, posterior=True, lens=True, uneven=True):
     """Default (mnee=False): exact optics for brute-force path-traced caustics: anterior cornea IOR 1.376,
     posterior cornea 1.336/1.376, lens surfaces. mnee=True was the experiment setup (docs/STEP3_IRIS_CORNEA.md)."""
     objs = {}
     (r, y), (rf, yf) = outer_profile()
     ob = build_mesh("cornea", r, y, nt)
-    analytic_normals(ob, r, y, nt)
     if uneven:
-        tearfilm_unevenness(ob)
+        tearfilm_unevenness(ob, amp_um=0.35)       # smooth vertex normals follow the displaced film
+    else:
+        analytic_normals(ob, r, y, nt)
     ob.data.materials.append(cornea_glass_material())
     ob.cycles.is_caustics_caster = True
     link(ob, coll); objs['cornea'] = ob

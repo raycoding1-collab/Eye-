@@ -38,7 +38,7 @@ def lash_set(upper, rng, npts=26):
     xs = []
     x = MEDIAL[0] + (2.2 if upper else 3.0)
     end = LATERAL[0] - (0.9 if upper else 2.0)
-    base_gap = 0.20 if upper else 0.62
+    base_gap = 0.155 if upper else 0.62
     while x < end:
         u = (x - MEDIAL[0]) / span
         dens = 0.45 + 0.75 * smoothstep(0.05, 0.35, u) - 0.2 * smoothstep(0.85, 1.0, u)
@@ -47,7 +47,7 @@ def lash_set(upper, rng, npts=26):
     xs = np.array(xs); n = len(xs)
     rows = rng.choice([0, 1, 2] if upper else [0, 1], n, p=[0.45, 0.38, 0.17] if upper else [0.65, 0.35])
     P0, nrm, b, T = frame_at(frame, xs)
-    a_root = 0.52 + 0.17 * rows + rng.normal(0, 0.04, n)
+    a_root = 0.40 + 0.15 * rows + rng.normal(0, 0.035, n)
     h_root = np.interp(a_root, prof[:, 0], prof[:, 1]) - 0.06
     root = lid_point(P0, nrm, b, a_root, h_root)
     u = (xs - MEDIAL[0]) / span
@@ -56,7 +56,7 @@ def lash_set(upper, rng, npts=26):
     L = (6.0 + 2.8 * bell if upper else 2.8 + 1.6 * bell) * rng.uniform(0.75, 1.15, n)
     L *= np.where(rows == 2, 0.8, 1.0)
     # initial direction: out of the margin, slightly toward the fissure; fan toward the canthi
-    d = nrm - (0.40 if upper else 0.25) * b
+    d = nrm - (0.50 if upper else 0.25) * b
     d /= np.linalg.norm(d, axis=1)[:, None]
     fan = np.radians(32) * (u - 0.5) * (1 if upper else -1) + np.radians(rng.normal(0, 5, n))
     cross_mask = rng.random(n) < 0.08
@@ -123,7 +123,7 @@ def lash_material():
     h.inputs['Coat'].default_value = 0.08
     h.inputs['IOR'].default_value = 1.55
     h.inputs['Random Roughness'].default_value = 0.2
-    h.inputs['Random Color'].default_value = 0.1
+    h.inputs['Random Color'].default_value = 0.2
     lnk(nt, h.outputs[0], out.inputs['Surface'])
     return m
 

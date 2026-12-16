@@ -102,6 +102,37 @@ class Iris:
         rv = lambda v: PUPIL_R + np.asarray(v) * DV_MM
         return lambda v: th0 + twist * (np.asarray(v) - v0) + m(v) / rv(v)
 
+    # ---------------------------------------------------------------- meshwork
+    def _meshwork(self, ct, cr, seed, warp=0.35, width=0.22, R0=3.6):
+        """Anisotropic Voronoi meshwork in (tangential, radial) mm: strands along domain-warped cell edges,
+        lens-shaped holes in the cell interiors. Returns a field in about [-0.6, 1] (strands +, holes -)."""
+        from scipy.spatial import cKDTree
+        rng = np.random.default_rng(seed)
+        NV, NT = self.NV, self.NT
+        Lt = 2 * np.pi * R0
+        nt_c = max(8, int(round(Lt / ct))); nr_c = int(np.ceil((DV_MM + 2 * cr) / cr))
+        gi, gj = np.meshgrid(np.arange(nr_c), np.arange(nt_c), indexing='ij')
+        pts_t = ((gj + rng.uniform(0.1, 0.9, gj.shape)) * (Lt / nt_c)) % Lt
+        pts_r = (gi + rng.uniform(0.1, 0.9, gi.shape)) * cr - cr
+        sc_t, sc_r = 1.0 / (Lt / nt_c), 1.0 / cr
+        data = np.stack([pts_t.ravel() * sc_t, pts_r.ravel() * sc_r], 1)
+        box = Lt * sc_t
+        tree = cKDTree(np.stack([data[:, 0] % box, data[:, 1] - data[:, 1].min()], 1), boxsize=[box, 1e9])
+        T = (self.th * R0)[None, :] * np.ones((NV, 1)); Rr = (self.v * DV_MM)[:, None] * np.ones((1, NT))
+        # smooth domain warp (in cell units) so edges curve instead of running straight
+        w1 = gaussian_filter(rng.normal(size=(NV, NT)), sigma=(NV * cr / DV_MM * 0.8, NT * ct / Lt * 2.0), mode=('nearest', 'wrap'))
+        w2 = gaussian_filter(rng.normal(size=(NV, NT)), sigma=(NV * cr / DV_MM * 0.8, NT * ct / Lt * 2.0), mode=('nearest', 'wrap'))
+        Tq = (T * sc_t + warp * w1 / w1.std()) % box
+        Rq = Rr * sc_r + warp * w2 / w2.std() - data[:, 1].min()
+        d, idx = tree.query(np.stack([Tq.ravel(), Rq.ravel()], 1), k=2)
+        edge = (d[:, 1] - d[:, 0]).reshape(NV, NT)
+        cellr = d[:, 0].reshape(NV, NT)
+        strand = np.clip(1 - edge / width, 0, 1) ** 2
+        cell_amp = rng.uniform(0.55, 1.25, len(data))[idx[:, 0]].reshape(NV, NT)
+        hole = np.clip(1 - cellr / 0.45, 0, 1) ** 1.5 * rng.uniform(0.2, 1.0, len(data))[idx[:, 0]].reshape(NV, NT)
+        self._last_mesh = (edge, cellr, idx[:, 0].reshape(NV, NT), data, sc_t, sc_r, R0)
+        return strand * cell_amp - 0.6 * hole
+
     # ---------------------------------------------------------------- field
     def _build_field(self):
         rng = self.rng; NV, NT = self.NV, self.NT
@@ -113,13 +144,13 @@ class Iris:
         # 1. broad trabeculae of the ciliary zone (the deep layer), with branches
         R = np.zeros((NV, NT))
         self.ridges = []
-        n_r = 240
+        n_r = 120
         for k in range(n_r):
             th0 = rng.uniform(0, 2 * np.pi)
             v0 = float(self.vc_fn(th0)) + rng.uniform(-0.03, 0.02)
             v1 = rng.uniform(0.86, 0.99)
             path = self._path(th0, v0, rng.uniform(0.03, 0.12), rng.normal(0, 0.03))
-            w0 = rng.uniform(0.06, 0.15); a0 = rng.uniform(0.04, 0.10)
+            w0 = rng.uniform(0.08, 0.18); a0 = rng.uniform(0.02, 0.05)
             fw, pw = rng.uniform(1.5, 5), rng.uniform(0, 6.28)
             env = lambda v, v0=v0, v1=v1: smoothstep(v0 - 0.02, v0 + 0.06, v) * (1 - smoothstep(v1 - 0.15, v1, v))
             hw = lambda v, w0=w0, fw=fw, pw=pw: w0 * (1 + 0.3 * np.sin(2 * np.pi * fw * v + pw))
@@ -139,18 +170,18 @@ class Iris:
 
         # 2. pupillary zone: fine, nearly straight radial fibres up to the collarette
         P = np.zeros((NV, NT))
-        for k in range(460):
+        for k in range(150):
             th0 = rng.uniform(0, 2 * np.pi)
             vce = float(self.vc_fn(th0))
             v0 = rng.uniform(0.03, 0.07); v1 = vce - rng.uniform(-0.01, 0.04)
-            path = self._path(th0, v0, rng.uniform(0.01, 0.05), rng.normal(0, 0.03))
-            w0 = rng.uniform(0.012, 0.03); a0 = rng.uniform(0.012, 0.035)
+            path = self._path(th0, v0, rng.uniform(0.02, 0.08), rng.normal(0, 0.05))
+            w0 = rng.uniform(0.014, 0.045); a0 = rng.uniform(0.008, 0.032)
             env = lambda v, v0=v0, v1=v1: smoothstep(v0, v0 + 0.02, v) * (1 - smoothstep(v1 - 0.03, v1, v))
             self._stamp(P, v0, v1, path, lambda v, w0=w0: w0 + 0 * v, lambda v, a0=a0, env=env: a0 * env(v))
 
         # 3. fine superficial fibrils over the ciliary zone (additive texture riding on the trabeculae)
         Fz = np.zeros((NV, NT))
-        for k in range(520):
+        for k in range(0):
             th0 = rng.uniform(0, 2 * np.pi)
             v0 = float(self.vc_fn(th0)) + rng.uniform(0.0, 0.2); v1 = min(0.97, v0 + rng.uniform(0.3, 0.65))
             path = self._path(th0, v0, rng.uniform(0.01, 0.06), rng.normal(0, 0.03))
@@ -164,13 +195,17 @@ class Iris:
         fA = fbm1(rng, 20, 1.1); fW = fbm1(rng, 16, 1.2)
         Ac = 0.080 + 0.030 * fA(self.th)[None]
         Wc = 0.034 + 0.010 * fW(self.th)[None]
-        C = Ac * np.exp(-np.abs((V - VC) / Wc) ** 3) * np.clip(1 + 0.2 * lump, 0.5, 1.5)
+        # trabecular meshwork: coarse + fine in the ciliary zone, finer and more radial in the pupillary zone
+        mc = self._meshwork(0.20, 0.85, SEED + 11, width=0.34)
+        mf = self._meshwork(0.075, 0.32, SEED + 12, warp=0.3, width=0.32)
+        mp_ = self._meshwork(0.045, 0.24, SEED + 13, warp=0.25, width=0.32)
+        self.mesh_f = mf
+        C = Ac * np.exp(-np.abs((V - VC) / Wc) ** 3) * np.clip(1 + 0.2 * lump, 0.5, 1.5) * np.clip(0.75 + 0.35 * mf, 0.4, 1.2)
 
-        rc = R - 0.055                      # ciliary background sits 55 um below ridge feet
-        rp = P - 0.02
+        rc = 0.070 * mc + 0.032 * mf + 0.6 * R - 0.035
+        rp = 0.022 * mp_ + 0.5 * P - 0.012
         relief = cil * rc + (1 - cil) * rp
         relief = np.maximum(relief, C - 0.02)
-        relief += 0.75 * Fz * cil
 
         # 5. contraction furrows: broken concentric grooves in the outer ciliary zone
         for vk in (0.64, 0.71, 0.77, 0.83):
@@ -187,35 +222,22 @@ class Iris:
         H = self.h0[:, None] + relief
         self.H_precrypt = H.copy()
 
-        # 7. Fuchs crypts: ragged holes down to the posterior layer
-        Cr = np.zeros((NV, NT))
-        self.crypts = []
-        specs = [(46, (0.02, 0.34), (0.10, 0.42), (0.16, 0.60)), (85, (0.50, 0.86), (0.05, 0.17), (0.07, 0.26))]
-        for n, (va, vb), (wa, wb), (la, lb) in specs:
-            for k in range(n):
-                th0 = rng.uniform(0, 2 * np.pi)
-                base_v = float(self.vc_fn(th0)) if va < 0.5 else 0.0
-                v0 = base_v + rng.uniform(va, vb)
-                if v0 > 0.9:
-                    continue
-                r0 = PUPIL_R + v0 * DV_MM
-                half_w = rng.uniform(wa, wb); half_l = rng.uniform(la, lb)
-                depth = rng.uniform(0.35, 1.0)
-                pw = rng.uniform(1.7, 2.4)
-                rot = rng.normal(0, 0.18)
-                di = int(half_l / DV_MM / self.dv) + 3; dj = int(half_w / r0 / self.dth) + 3
-                I = np.arange(max(0, int(v0 / self.dv) - di), min(NV, int(v0 / self.dv) + di))
-                J = np.arange(int(th0 / self.dth) - dj, int(th0 / self.dth) + dj)
-                dl = (self.v[I][:, None] - v0) * DV_MM
-                dw = (J[None] * self.dth - th0) * r0
-                dl, dw = dl * np.cos(rot) - dw * np.sin(rot), dl * np.sin(rot) + dw * np.cos(rot)
-                rad = (np.abs(dl / half_l) ** pw + np.abs(dw / half_w) ** pw) ** (1 / pw)
-                ang = np.arctan2(dl / half_l, dw / half_w)
-                edge = 1 + 0.12 * np.sin(3 * ang + rng.uniform(0, 6)) + 0.06 * np.sin(5 * ang + rng.uniform(0, 6))
-                m = depth * smoothstep(0.0, 0.45, edge - rad)
-                rows = np.broadcast_to(I[:, None], m.shape); cols = np.broadcast_to(J[None] % NT, m.shape)
-                np.maximum.at(Cr, (rows, cols), m)
-                self.crypts.append((th0, v0, half_w, half_l))
+        # 7. Fuchs crypts: selected gaps of a mid-scale meshwork, so each crypt is bounded by trabeculae
+        self._meshwork(0.30, 0.62, SEED + 14, warp=0.45, width=0.3)
+        edge, cellr, cid, data, sc_t, sc_r, R0m = self._last_mesh
+        crng = np.random.default_rng(SEED + 15)
+        ncell = len(data)
+        cth = (data[:, 0] / sc_t) / R0m
+        cv = (data[:, 1] / sc_r) / DV_MM
+        cvc = self.vc_fn(cth)
+        near = (cv > cvc + 0.02) & (cv < cvc + 0.32)
+        peri = (cv > 0.55) & (cv < 0.86)
+        pupz = (cv > 0.08) & (cv < cvc - 0.06)
+        pick = (near & (crng.random(ncell) < 0.45)) | (peri & (crng.random(ncell) < 0.22)) | (pupz & (crng.random(ncell) < 0.06))
+        depth = crng.uniform(0.3, 0.85, ncell) * pick
+        inner = np.clip((0.50 - cellr) / 0.28, 0, 1) ** 0.75 * np.clip((edge - 0.06) / 0.2, 0, 1)   # rounded lens inside the cell
+        Cr = depth[cid] * inner
+        self.crypts = [(float(cth[i]), float(cv[i]), 0.3 * 0.5, 0.7 * 0.5) for i in np.nonzero(pick)[0]]
         floor = self.hbot[:, None] + 0.012
         H = H * (1 - Cr) + floor * Cr
         self.Cr = Cr
@@ -237,7 +259,7 @@ class Iris:
         V = self.v[:, None]; VC = self.vc[None, :]
         vp = np.where(V < VC, 0.30 * V / VC, 0.30 + 0.70 * (V - VC) / (1 - VC))
         stops = np.array([
-            (0.00, .34, .56, .88), (0.20, .40, .64, .93), (0.30, .44, .66, .92), (0.36, .20, .48, .94),
+            (0.00, .27, .44, .68), (0.20, .33, .52, .78), (0.30, .40, .58, .82), (0.36, .20, .46, .90),
             (0.55, .08, .32, .90), (0.72, .035, .17, .66), (0.85, .012, .055, .26), (0.93, .005, .018, .07),
             (1.00, .003, .006, .02)])
         alb = np.stack([np.interp(vp, stops[:, 0], stops[:, c]) for c in (1, 2, 3)], -1)
@@ -248,7 +270,12 @@ class Iris:
         alb = alb + wpos * (ice - alb)
         alb *= (1 + 0.6 * np.clip(crest, -1, 0))[..., None]
         alb *= (1 + 0.10 * self.sector(self.th))[None, :, None]
-        alb = alb * (1 - self.Cr[..., None]) + np.array([0.008, 0.018, 0.055]) * self.Cr[..., None]
+        # break up the comb: fibre-scale streaks (long radially, narrow around) and patchy brightness
+        rs = np.random.default_rng(SEED + 7)
+        streak = gaussian_filter(rs.normal(size=self.H.shape), sigma=(self.NV * 0.03, self.NT * 0.0012), mode=('nearest', 'wrap'))
+        patch = gaussian_filter(rs.normal(size=self.H.shape), sigma=(self.NV * 0.05, self.NT * 0.01), mode=('nearest', 'wrap'))
+        alb *= np.clip(1 + 0.16 * patch / patch.std(), 0.6, 1.4)[..., None]
+        alb = alb * (1 - 0.85 * self.Cr[..., None]) + np.array([0.02, 0.045, 0.11]) * 0.85 * self.Cr[..., None]
         ruffc = np.array([0.018, 0.012, 0.010])
         alb = alb * (1 - self.ruff[..., None]) + ruffc * self.ruff[..., None]
         # two small, faint pigment flecks (real irises are never clean)
@@ -363,7 +390,7 @@ class Iris:
                     vmid.append(float(np.mean(vv[a:b]))); shade.append(rng.uniform(0, 1))
 
         # ciliary-zone trabeculae riding on the broad ridges (and some between them)
-        for k in range(950):
+        for k in range(0):
             if rng.random() < 0.7 and self.ridges:
                 path0, rv0, rv1, w0, a0 = self.ridges[rng.integers(len(self.ridges))]
                 off = rng.normal(0, 0.5 * w0)
@@ -388,12 +415,12 @@ class Iris:
                 add(path, max(0.0, va), min(0.95, vb_), rng.uniform(0.008, 0.02), rng.uniform(0.0, 0.015),
                     max(8, int((vb_ - va) * 160)), follow=1.0, breaks=False)
         # pupillary zone: fine straight radial fibres
-        for k in range(650):
+        for k in range(0):
             th0 = rng.uniform(0, 2 * np.pi)
-            v0 = rng.uniform(0.035, 0.08); v1 = float(self.vc_fn(th0)) + rng.uniform(-0.04, 0.02)
-            path = self._path(th0, v0, rng.uniform(0.005, 0.04), rng.normal(0, 0.03))
-            r0 = rng.uniform(0.006, 0.013)
-            add(path, v0, v1, r0, r0 * rng.uniform(-0.4, 0.6), max(6, int((v1 - v0) * 120)), follow=0.3)
+            v0 = rng.uniform(0.04, 0.12); v1 = min(float(self.vc_fn(th0)) + rng.uniform(-0.06, 0.01), v0 + rng.uniform(0.06, 0.2))
+            path = self._path(th0, v0, rng.uniform(0.02, 0.07), rng.normal(0, 0.06))
+            r0 = rng.uniform(0.008, 0.016)
+            add(path, v0, v1, r0, r0 * rng.uniform(-0.8, 0.3), max(6, int((v1 - v0) * 140)), follow=0.3)
         ob = util.curves_object("iris_fibres", polys, radii, {"vmid": vmid, "shade": shade})
         a = ob.data.attributes.new("vpt", 'FLOAT', 'POINT')
         a.data.foreach_set('value', np.concatenate(vpts).astype(np.float32))

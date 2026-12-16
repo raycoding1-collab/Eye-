@@ -129,7 +129,7 @@ def sclera_material(seed=SEED):
     nearl = node(nt, 'ShaderNodeMapRange', **{'From Min': math.radians(29), 'From Max': math.radians(40), 'To Min': 1.0, 'To Max': 0.0})
     lnk(nt, ac.outputs[0], nearl.inputs['Value'])
     base = node(nt, 'ShaderNodeMix', _data_type='RGBA')
-    base.inputs[6].default_value = (0.66, 0.60, 0.55, 1); base.inputs[7].default_value = (0.50, 0.50, 0.53, 1)
+    base.inputs[6].default_value = (0.70, 0.635, 0.575, 1); base.inputs[7].default_value = (0.56, 0.545, 0.55, 1)
     lnk(nt, nearl.outputs[0], base.inputs[0])
     warm = node(nt, 'ShaderNodeMix', _data_type='RGBA', _blend_type='MULTIPLY')
     lnk(nt, sp.outputs['Blue'], warm.inputs[0]); lnk(nt, base.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.0, 0.86, 0.66, 1)

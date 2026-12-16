@@ -95,29 +95,79 @@ def rig_ajar(sc, coll=None, key_energy=900.0, key_az=86.0):
     wall = diffuse_mat("plaster", (0.09, 0.08, 0.07), 0.9)
     floor = diffuse_mat("floor", (0.06, 0.045, 0.035), 0.6)
     door = diffuse_mat("door_wood", (0.05, 0.035, 0.025), 0.5)
-    W, D, Hh = 7.0, 9.0, 3.4
+    W, D, Hh = 7.0, 9.0, 4.4
+    zc = Hh / 2 - 1.55                     # walls span floor (-1.55 m) to ceiling
     objs = [box("floor", (0, -1.5, -1.55), (W, D, 0.05), floor, coll), box("ceiling", (0, -1.5, Hh - 1.55), (W, D, 0.05), wall, coll),
-            box("wall_back", (0, -1.5 - D / 2, 0.15), (W, 0.05, Hh), wall, coll), box("wall_front", (0, -1.5 + D / 2, 0.15), (W, 0.05, Hh), wall, coll),
-            box("wall_nasal", (-W / 2, -1.5, 0.15), (0.05, D, Hh), wall, coll)]
+            box("wall_back", (0, -1.5 - D / 2, zc), (W, 0.05, Hh), wall, coll), box("wall_front", (0, -1.5 + D / 2, zc), (W, 0.05, Hh), wall, coll),
+            box("wall_nasal", (-W / 2, -1.5, zc), (0.05, D, Hh), wall, coll)]
     d = direction(key_az, 3) * 2.5
     gx = d.x  # temporal wall plane at x = gx (door in it)
     gap_y, gap_w, door_w = d.y, 0.06, 0.9
     # temporal wall with a doorway, door panel standing almost closed (6 cm gap on its hinge-free side)
-    objs += [box("wall_temporal_a", (gx + 0.03, gap_y - 0.45 - door_w / 2 - 2.0, 0.15), (0.05, 4.0, Hh), wall, coll),
-             box("wall_temporal_b", (gx + 0.03, gap_y + 0.45 + 2.5, 0.15), (0.05, 5.0, Hh), wall, coll),
-             box("door_lintel", (gx + 0.03, gap_y, 1.25), (0.05, door_w + 0.1, 0.9), wall, coll),
+    objs += [box("wall_temporal_a", (gx + 0.03, gap_y - 0.45 - door_w / 2 - 2.0, zc), (0.05, 4.0, Hh), wall, coll),
+             box("wall_temporal_b", (gx + 0.03, gap_y + 0.45 + 2.5, zc), (0.05, 5.0, Hh), wall, coll),
+             box("door_lintel", (gx + 0.03, gap_y, 0.55 + (Hh - 2.1) / 2), (0.05, door_w + 0.1, Hh - 2.1), wall, coll),
              box("door_panel", (gx - 0.01, gap_y - gap_w / 2 - (door_w - gap_w) / 2, -0.5), (0.04, door_w - gap_w, 2.1), door, coll)]
     # sunlit courtyard wall seen through the gap: the key
     # only a 1.2 m band of the courtyard wall is in sun (eye level +-): that patch, seen through the gap, is the key
-    key = area("key_gap", (gx + 0.06, gap_y + 0.0, d.z), (gx - 1, gap_y, d.z), gap_w, 1.2, key_energy * 0.6, 4300, coll, spread=150)
+    key = area("key_gap", (gx + 0.06, gap_y + 0.0, 0.0), (gx - 1, gap_y, 0.0), gap_w, 1.0, key_energy * 0.5, 4300, coll, spread=150)
     key.rotation_euler = (0, math.radians(-90), 0)
     key.rotation_euler = Vector((-1, 0, 0)).to_track_quat('-Z', 'Y').to_euler()
     # floor stripe of sunlight is produced naturally by the key through the gap
     # corridor doorway far behind the viewer (frontal, -Y), cool, very dim
     # a tall archway at the end of the hall far behind the viewer (overcast daylight): in the cornea it frames the
     # photographer's silhouette over the pupil
-    corr = area("archway", (-0.25, -1.5 - D / 2 + 0.08, 0.35), (-0.25, 0, 0.35), 3.2, 3.2, 75.0, 6500, coll, spread=120)
+    # Placed up and slightly temporal (~21 deg off the lens axis): its reflection is a natural catchlight ~1.4 mm
+    # up-right of the corneal apex, overlapping the pupil edge; the photographer's head nicks its lower-left corner.
+    corr = archway((1.7, -1.5 - D / 2 + 0.08, 1.5), 2.4, 2.6, 5.0, coll)
     return {'key': key, 'fill': corr}
+
+
+def archway(center, w, h, radiance, coll=None):
+    """An open archway at the end of the hall: overcast sky above a dark distant horizon, a few dark verticals
+    (trees, posts), a dark frame. Emissive geometry (a window to the outdoors), mean radiance ~ `radiance`."""
+    cx, cy, cz = center
+    V = [(cx - w / 2, cy, cz - h / 2), (cx + w / 2, cy, cz - h / 2), (cx + w / 2, cy, cz + h / 2), (cx - w / 2, cy, cz + h / 2)]
+    me = bpy.data.meshes.new("archway"); me.from_pydata(V, [], [(0, 3, 2, 1)]); me.update()   # winding -> normal +Y
+    uvl = me.uv_layers.new(name="UVMap")
+    for li, vi in enumerate(me.polygons[0].vertices):
+        uvl.data[li].uv = ((V[vi][0] - (cx - w / 2)) / w, (V[vi][2] - (cz - h / 2)) / h)
+    ob = bpy.data.objects.new("archway", me); link(ob, None)
+    m, nt, out = new_material("archway_view")
+    tc = node(nt, 'ShaderNodeTexCoord')
+    sep = node(nt, 'ShaderNodeSeparateXYZ'); lnk(nt, tc.outputs['UV'], sep.inputs[0])
+    sky = node(nt, 'ShaderNodeValToRGB'); cr = sky.color_ramp
+    cr.elements[0].position = 0.0; cr.elements[0].color = (0.05, 0.045, 0.04, 1)        # ground
+    cr.elements[1].position = 1.0; cr.elements[1].color = (0.95, 0.97, 1.0, 1)          # sky top
+    for pos, col in [(0.30, (0.09, 0.08, 0.07, 1)), (0.34, (1.15, 1.12, 1.05, 1)), (0.55, (1.05, 1.04, 1.02, 1))]:
+        e = cr.elements.new(pos); e.color = col
+    vz = sep.outputs['Y']
+    lnk(nt, vz, sky.inputs['Fac'])
+    # dark verticals (tree trunks / posts) in the lower half
+    vor = node(nt, 'ShaderNodeTexVoronoi', Scale=7.0, Randomness=0.9, _feature='F1')
+    mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.0, 0.04, 1.0)
+    lnk(nt, tc.outputs['UV'], mp.inputs['Vector']); lnk(nt, mp.outputs[0], vor.inputs['Vector'])
+    trunk = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.04, 'From Max': 0.07, 'To Min': 0.12, 'To Max': 1.0})
+    lnk(nt, vor.outputs['Distance'], trunk.inputs['Value'])
+    low = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.55, 'From Max': 0.75, 'To Min': 0.0, 'To Max': 1.0})
+    lnk(nt, vz, low.inputs['Value'])
+    tmask = node(nt, 'ShaderNodeMath', _operation='MAXIMUM'); lnk(nt, trunk.outputs[0], tmask.inputs[0]); lnk(nt, low.outputs[0], tmask.inputs[1])
+    # frame: darken a 6 % border
+    fx = node(nt, 'ShaderNodeMath', _operation='PINGPONG'); lnk(nt, sep.outputs['X'], fx.inputs[0]); fx.inputs[1].default_value = 0.5
+    fxm = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.03, 'From Max': 0.06, 'To Min': 0.0, 'To Max': 1.0}); lnk(nt, fx.outputs[0], fxm.inputs['Value'])
+    fy = node(nt, 'ShaderNodeMath', _operation='PINGPONG'); lnk(nt, vz, fy.inputs[0]); fy.inputs[1].default_value = 0.5
+    fym = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.0, 'From Max': 0.04, 'To Min': 0.0, 'To Max': 1.0}); lnk(nt, fy.outputs[0], fym.inputs['Value'])
+    fr = node(nt, 'ShaderNodeMath', _operation='MULTIPLY'); lnk(nt, fxm.outputs[0], fr.inputs[0]); lnk(nt, fym.outputs[0], fr.inputs[1])
+    msk = node(nt, 'ShaderNodeMath', _operation='MULTIPLY'); lnk(nt, tmask.outputs[0], msk.inputs[0]); lnk(nt, fr.outputs[0], msk.inputs[1])
+    col = node(nt, 'ShaderNodeVectorMath', _operation='SCALE'); lnk(nt, sky.outputs['Color'], col.inputs[0]); lnk(nt, msk.outputs[0], col.inputs['Scale'])
+    tint = node(nt, 'ShaderNodeVectorMath', _operation='MULTIPLY'); lnk(nt, col.outputs[0], tint.inputs[0]); tint.inputs[1].default_value = kcol(5500)
+    em = node(nt, 'ShaderNodeEmission', Strength=radiance * 1.6); lnk(nt, tint.outputs[0], em.inputs['Color'])
+    lnk(nt, em.outputs[0], out.inputs['Surface'])
+    ob.data.materials.append(m)
+    if coll is not None:
+        for c in ob.users_collection: c.objects.unlink(ob)
+        coll.objects.link(ob)
+    return ob
 
 
 # --------------------------------------------------------------------------- B: SLOT

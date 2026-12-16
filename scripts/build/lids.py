@@ -35,9 +35,13 @@ def margin_z(x, upper):
     u = np.clip((x - MEDIAL[0]) / (LATERAL[0] - MEDIAL[0]), 0, 1)
     uu = (x - MEDIAL[0]) / (LATERAL[0] - MEDIAL[0])
     zb = MEDIAL[1] + uu * (LATERAL[1] - MEDIAL[1])
+    # exponents < 0.7 at the medial end give a blunt, rounded inner corner (the caruncle's U);
+    # the upper lid peaks just nasal of the pupil, the lower lid is lowest just temporal of it
     if upper:
-        return zb + 4.25 * beta_bump(u, 0.75, 0.85) * (1 + 0.015 * np.sin(7.0 * u + 0.4))
-    return zb - 6.15 * beta_bump(u, 0.95, 0.75) * (1 + 0.012 * np.sin(9.0 * u + 1.3))
+        return zb + 4.24 * beta_bump(u, 0.60, 0.75) * (1 + 0.015 * np.sin(7.0 * u + 0.4))
+    f = np.clip(u, 1e-6, 1) ** 0.62 * np.clip(1 - u, 0, 1) ** 0.95 * (1 + 3.0 * u * u)   # blunt medial, acute lateral
+    uu_ = np.linspace(0, 1, 2001); fm = (uu_ ** 0.62 * (1 - uu_) ** 0.95 * (1 + 3.0 * uu_ * uu_)).max()
+    return zb - 5.78 * (f / fm) * (1 + 0.012 * np.sin(9.0 * u + 1.3))
 
 
 RHO0, SOCK_L = 9.0, 4.0
@@ -266,62 +270,96 @@ def plica(name):
 
 
 # ------------------------------------------------------------------ materials
-def skin_material(name="skin", base=(0.38, 0.26, 0.205)):
-    """Thin eyelid skin: random-walk skin SSS, pores, fine creases parallel to the margin, broken oily sheen,
-    pink wet margin. 'lid_a' (mm from posterior margin) drives the zones."""
+def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
+    """Thin eyelid skin under raking light. Relief: a fine polygonal furrow network stretched along the lid
+    (the dominant macro cue of real skin), a finer secondary network, crinkles, sparse pores. Colour: mottling,
+    redness toward the margin, a few freckles, furrows slightly darker. Sheen: oily, broken by relief and noise.
+    Margin ('lid_a' < ~0.5 mm): wet pink mucosa with a row of meibomian gland openings."""
     m, nt, out = new_material(name)
     tc = node(nt, 'ShaderNodeTexCoord')
     la = node(nt, 'ShaderNodeAttribute', _attribute_name="lid_a", _attribute_type='GEOMETRY')
-    # zones
-    wet = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.30, 'From Max': 0.55, 'To Min': 1.0, 'To Max': 0.0})
+    wet = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.26, 'From Max': 0.46, 'To Min': 1.0, 'To Max': 0.0})
     lnk(nt, la.outputs['Fac'], wet.inputs['Value'])
-    # colour: skin with blotches; margin pink-red mucosa; slight darkening near lash line
-    n_bl = node(nt, 'ShaderNodeTexNoise', Scale=180.0, Detail=4.0, Roughness=0.55)
-    lnk(nt, tc.outputs['Object'], n_bl.inputs['Vector'])
-    blot = node(nt, 'ShaderNodeMapRange', **{'To Min': 0.86, 'To Max': 1.10}); lnk(nt, n_bl.outputs['Fac'], blot.inputs['Value'])
-    sk = node(nt, 'ShaderNodeVectorMath', _operation='SCALE'); sk.inputs[0].default_value = base
-    lnk(nt, blot.outputs[0], sk.inputs['Scale'])
-    muc = node(nt, 'ShaderNodeRGB'); muc.outputs[0].default_value = (0.46, 0.22, 0.19, 1)
-    col = node(nt, 'ShaderNodeMix', _data_type='RGBA')
-    lnk(nt, wet.outputs[0], col.inputs[0]); lnk(nt, sk.outputs[0], col.inputs[6]); lnk(nt, muc.outputs[0], col.inputs[7])
-    # micro relief: pores (voronoi pits), crinkles running along the lid (stretched across), fine cross-hatch
-    vor = node(nt, 'ShaderNodeTexVoronoi', Scale=8000.0, Randomness=1.0, _feature='F1')
-    lnk(nt, tc.outputs['Object'], vor.inputs['Vector'])
-    pore = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.0, 'From Max': 0.32, 'To Min': -1.0, 'To Max': 0.0},
-                _interpolation_type='SMOOTHSTEP'); lnk(nt, vor.outputs['Distance'], pore.inputs['Value'])
+    near = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.4, 'From Max': 2.5, 'To Min': 1.0, 'To Max': 0.0})
+    lnk(nt, la.outputs['Fac'], near.inputs['Value'])
+
+    def vor(scale, feature, stretch=(1.0, 1.0, 1.0), rnd=1.0):
+        mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch
+        lnk(nt, tc.outputs['Object'], mp.inputs['Vector'])
+        v = node(nt, 'ShaderNodeTexVoronoi', Scale=scale, Randomness=rnd, _feature=feature)
+        lnk(nt, mp.outputs[0], v.inputs['Vector'])
+        return v
+
+    def mr(sock, a0, a1, b0, b1, interp='LINEAR'):
+        r = node(nt, 'ShaderNodeMapRange', **{'From Min': a0, 'From Max': a1, 'To Min': b0, 'To Max': b1}, _interpolation_type=interp)
+        lnk(nt, sock, r.inputs['Value'])
+        return r.outputs[0]
+
+    def math2(op, x, y):
+        n = node(nt, 'ShaderNodeMath', _operation=op)
+        for i, v in enumerate((x, y)):
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: lnk(nt, v, n.inputs[i])
+        return n.outputs[0]
+
+    f1 = vor(4300.0, 'DISTANCE_TO_EDGE', (1.0, 1.0, 1.7), 0.9)
+    furrow1 = mr(f1.outputs['Distance'], 0.0, 0.07, 1.0, 0.0, 'SMOOTHSTEP')
+    f2 = vor(10500.0, 'DISTANCE_TO_EDGE', (1.0, 1.0, 1.3), 1.0)
+    furrow2 = mr(f2.outputs['Distance'], 0.0, 0.08, 1.0, 0.0, 'SMOOTHSTEP')
+    pv = vor(2600.0, 'F1', (1.0, 1.0, 1.0), 1.0)
+    pore = mr(pv.outputs['Distance'], 0.0, 0.11, 1.0, 0.0, 'SMOOTHSTEP')
     mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (700.0, 700.0, 4200.0)
     lnk(nt, tc.outputs['Object'], mp.inputs['Vector'])
     cre = node(nt, 'ShaderNodeTexNoise', Scale=1.0, Detail=6.0, Roughness=0.62, Distortion=0.6)
     lnk(nt, mp.outputs[0], cre.inputs['Vector'])
-    crr = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.35, 'From Max': 0.65, 'To Min': -1.0, 'To Max': 1.0})
-    lnk(nt, cre.outputs['Fac'], crr.inputs['Value'])
-    mp2 = node(nt, 'ShaderNodeMapping'); mp2.inputs['Scale'].default_value = (5200.0, 1300.0, 1300.0)
-    mp2.inputs['Rotation'].default_value = (0.0, 0.0, 0.5)
-    lnk(nt, tc.outputs['Object'], mp2.inputs['Vector'])
-    hat = node(nt, 'ShaderNodeTexNoise', Scale=1.0, Detail=3.0, Roughness=0.5)
-    lnk(nt, mp2.outputs[0], hat.inputs['Vector'])
-    h1 = node(nt, 'ShaderNodeMath', _operation='MULTIPLY_ADD'); lnk(nt, crr.outputs[0], h1.inputs[0]); h1.inputs[1].default_value = 1.0
-    lnk(nt, pore.outputs[0], h1.inputs[2])
-    hsum = node(nt, 'ShaderNodeMath', _operation='MULTIPLY_ADD'); lnk(nt, hat.outputs['Fac'], hsum.inputs[0])
-    hsum.inputs[1].default_value = 0.5; lnk(nt, h1.outputs[0], hsum.inputs[2])
-    bstr = node(nt, 'ShaderNodeMapRange', **{'To Min': 0.9, 'To Max': 0.08}); lnk(nt, wet.outputs[0], bstr.inputs['Value'])
-    bump = node(nt, 'ShaderNodeBump', Distance=0.00004)
-    lnk(nt, bstr.outputs[0], bump.inputs['Strength']); lnk(nt, hsum.outputs[0], bump.inputs['Height'])
-    # roughness: oily, broken highlights on skin; wet margin very smooth
-    n_r = node(nt, 'ShaderNodeTexNoise', Scale=600.0, Detail=6.0, Roughness=0.7)
+    crink = mr(cre.outputs['Fac'], 0.35, 0.65, -1.0, 1.0)
+    h = math2('MULTIPLY', furrow1, -0.9)
+    h = math2('MULTIPLY_ADD', furrow2, -0.35, ) if False else math2('ADD', h, math2('MULTIPLY', furrow2, -0.35))
+    h = math2('ADD', h, math2('MULTIPLY', crink, 0.45))
+    h = math2('ADD', h, math2('MULTIPLY', pore, -0.6))
+    # meibomian gland openings: a row of tiny pits on the margin (lid_a 0.12-0.24)
+    mv = vor(5200.0, 'F1', (1.0, 1.0, 1.0), 0.6)
+    mdot = mr(mv.outputs['Distance'], 0.0, 0.16, 1.0, 0.0, 'SMOOTHSTEP')
+    band = math2('MULTIPLY', mr(la.outputs['Fac'], 0.10, 0.14, 0.0, 1.0), mr(la.outputs['Fac'], 0.22, 0.26, 1.0, 0.0))
+    meib = math2('MULTIPLY', mdot, band)
+    h = math2('ADD', h, math2('MULTIPLY', meib, -1.2))
+    bstr = mr(wet.outputs[0], 0.0, 1.0, 1.0, 0.25)
+    bump = node(nt, 'ShaderNodeBump', Distance=0.000035)
+    lnk(nt, bstr, bump.inputs['Strength']); lnk(nt, h, bump.inputs['Height'])
+    # colour
+    n_bl = node(nt, 'ShaderNodeTexNoise', Scale=160.0, Detail=5.0, Roughness=0.6)
+    lnk(nt, tc.outputs['Object'], n_bl.inputs['Vector'])
+    blot = mr(n_bl.outputs['Fac'], 0.3, 0.7, 0.86, 1.08)
+    sk = node(nt, 'ShaderNodeVectorMath', _operation='SCALE'); sk.inputs[0].default_value = base
+    lnk(nt, blot, sk.inputs['Scale'])
+    red = node(nt, 'ShaderNodeMix', _data_type='RGBA'); lnk(nt, math2('MULTIPLY', near.outputs[0], 0.55), red.inputs[0])
+    lnk(nt, sk.outputs[0], red.inputs[6]); red.inputs[7].default_value = (0.43, 0.235, 0.205, 1)
+    fr = vor(900.0, 'F1', (1.0, 1.0, 1.0), 1.0)
+    frk = math2('MULTIPLY', mr(fr.outputs['Distance'], 0.0, 0.18, 1.0, 0.0, 'SMOOTHSTEP'), mr(fr.outputs['Color'], 0.0, 1.0, 0.0, 1.0))
+    frk = math2('GREATER_THAN', frk, 0.82)
+    frc = node(nt, 'ShaderNodeMix', _data_type='RGBA', _blend_type='MULTIPLY'); lnk(nt, math2('MULTIPLY', frk, 0.35), frc.inputs[0])
+    lnk(nt, red.outputs[2], frc.inputs[6]); frc.inputs[7].default_value = (0.62, 0.48, 0.40, 1)
+    fd = node(nt, 'ShaderNodeMix', _data_type='RGBA', _blend_type='MULTIPLY'); lnk(nt, math2('MULTIPLY', furrow1, 0.12), fd.inputs[0])
+    lnk(nt, frc.outputs[2], fd.inputs[6]); fd.inputs[7].default_value = (0.6, 0.5, 0.48, 1)
+    muc = node(nt, 'ShaderNodeRGB'); muc.outputs[0].default_value = (0.50, 0.25, 0.22, 1)
+    col = node(nt, 'ShaderNodeMix', _data_type='RGBA')
+    lnk(nt, wet.outputs[0], col.inputs[0]); lnk(nt, fd.outputs[2], col.inputs[6]); lnk(nt, muc.outputs[0], col.inputs[7])
+    meibc = node(nt, 'ShaderNodeMix', _data_type='RGBA', _blend_type='MULTIPLY'); lnk(nt, math2('MULTIPLY', meib, 0.6), meibc.inputs[0])
+    lnk(nt, col.outputs[2], meibc.inputs[6]); meibc.inputs[7].default_value = (0.55, 0.42, 0.38, 1)
+    # roughness: oily and broken on skin, rougher in furrows; wet margin glossy
+    n_r = node(nt, 'ShaderNodeTexNoise', Scale=520.0, Detail=6.0, Roughness=0.7)
     lnk(nt, tc.outputs['Object'], n_r.inputs['Vector'])
-    rr = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.38, 'From Max': 0.62, 'To Min': 0.22, 'To Max': 0.62})
-    lnk(nt, n_r.outputs['Fac'], rr.inputs['Value'])
+    rr = math2('ADD', mr(n_r.outputs['Fac'], 0.38, 0.62, 0.24, 0.58), math2('MULTIPLY', furrow1, 0.15))
     rmix = node(nt, 'ShaderNodeMix', _data_type='FLOAT'); lnk(nt, wet.outputs[0], rmix.inputs['Factor'])
-    lnk(nt, rr.outputs[0], rmix.inputs['A']); rmix.inputs['B'].default_value = 0.06
+    lnk(nt, rr, rmix.inputs['A']); rmix.inputs['B'].default_value = 0.05
     p = node(nt, 'ShaderNodeBsdfPrincipled', _subsurface_method='RANDOM_WALK_SKIN')
-    lnk(nt, col.outputs[2], p.inputs['Base Color'])
+    lnk(nt, meibc.outputs[2], p.inputs['Base Color'])
     lnk(nt, rmix.outputs[0], p.inputs['Roughness'])
     p.inputs['Subsurface Weight'].default_value = 1.0
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.42, 0.22)
     p.inputs['Subsurface Scale'].default_value = 0.0005
     p.inputs['IOR'].default_value = 1.42
-    p.inputs['Specular IOR Level'].default_value = 0.55
+    p.inputs['Specular IOR Level'].default_value = 0.5
     lnk(nt, bump.outputs[0], p.inputs['Normal'])
     lnk(nt, p.outputs[0], out.inputs['Surface'])
     return m
