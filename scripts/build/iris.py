@@ -198,7 +198,7 @@ class Iris:
         # trabecular meshwork: coarse + fine in the ciliary zone, finer and more radial in the pupillary zone
         mc = self._meshwork(0.22, 1.1, SEED + 11, width=0.42, warp=0.5)
         mf = self._meshwork(0.08, 0.50, SEED + 12, warp=0.45, width=0.38)
-        mp_ = self._meshwork(0.045, 0.45, SEED + 13, warp=0.3, width=0.32)
+        mp_ = self._meshwork(0.07, 0.28, SEED + 13, warp=0.5, width=0.36)
         self.mesh_f = mf
         C = Ac * np.exp(-np.abs((V - VC) / Wc) ** 3) * np.clip(1 + 0.2 * lump, 0.5, 1.5) * np.clip(0.75 + 0.35 * mf, 0.4, 1.2)
 
@@ -216,7 +216,7 @@ class Iris:
             relief -= depth * mask * np.exp(-((V - vline) / rng.uniform(0.006, 0.010)) ** 2)
 
         # 6. micro fibrillar texture (radially elongated noise)
-        micro = gaussian_filter(rng.normal(size=(NV, NT)), sigma=(NV * 0.004, NT * 0.0007), mode=('nearest', 'wrap'))
+        micro = gaussian_filter(rng.normal(size=(NV, NT)), sigma=(NV * 0.0025, NT * 0.0012), mode=('nearest', 'wrap'))
         relief += 0.004 * micro / micro.std()
 
         H = self.h0[:, None] + relief

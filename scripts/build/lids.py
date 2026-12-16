@@ -64,8 +64,8 @@ def posterior_edge(x, upper):
 
 
 PROFILE_UPPER = np.array([
-    (-0.06, -0.04), (0.0, 0.06), (0.05, 0.35), (0.10, 0.70), (0.16, 1.05), (0.22, 1.38), (0.30, 1.66),
-    (0.42, 1.86), (0.62, 1.98), (0.95, 2.04), (1.6, 2.10), (2.5, 2.18), (3.5, 2.28), (5.0, 2.45),
+    (-0.06, -0.04), (0.0, 0.06), (0.03, 0.45), (0.06, 0.90), (0.10, 1.30), (0.15, 1.62), (0.22, 1.84),
+    (0.34, 1.96), (0.55, 2.02), (0.95, 2.06), (1.6, 2.10), (2.5, 2.18), (3.5, 2.28), (5.0, 2.45),
     (6.5, 2.68), (7.8, 2.92), (8.5, 2.70), (9.2, 3.05), (10.5, 3.35), (12.5, 3.85), (15.0, 4.6)])
 PROFILE_LOWER = np.array([
     (-0.06, -0.04), (0.0, 0.05), (0.05, 0.30), (0.10, 0.60), (0.16, 0.90), (0.22, 1.18), (0.30, 1.40),
@@ -307,8 +307,8 @@ def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
     furrow1 = mr(f1.outputs['Distance'], 0.0, 0.07, 1.0, 0.0, 'SMOOTHSTEP')
     f2 = vor(10500.0, 'DISTANCE_TO_EDGE', (1.0, 1.0, 1.3), 1.0)
     furrow2 = mr(f2.outputs['Distance'], 0.0, 0.08, 1.0, 0.0, 'SMOOTHSTEP')
-    pv = vor(2600.0, 'F1', (1.0, 1.0, 1.0), 1.0)
-    pore = mr(pv.outputs['Distance'], 0.0, 0.11, 1.0, 0.0, 'SMOOTHSTEP')
+    pv = vor(3400.0, 'F1', (1.0, 1.0, 1.0), 1.0)
+    pore = mr(pv.outputs['Distance'], 0.0, 0.07, 1.0, 0.0, 'SMOOTHSTEP')
     mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (700.0, 700.0, 4200.0)
     lnk(nt, tc.outputs['Object'], mp.inputs['Vector'])
     cre = node(nt, 'ShaderNodeTexNoise', Scale=1.0, Detail=6.0, Roughness=0.62, Distortion=0.6)
@@ -317,7 +317,7 @@ def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
     h = math2('MULTIPLY', furrow1, -0.9)
     h = math2('MULTIPLY_ADD', furrow2, -0.35, ) if False else math2('ADD', h, math2('MULTIPLY', furrow2, -0.35))
     h = math2('ADD', h, math2('MULTIPLY', crink, 0.45))
-    h = math2('ADD', h, math2('MULTIPLY', pore, -0.6))
+    h = math2('ADD', h, math2('MULTIPLY', pore, -0.18))
     # meibomian gland openings: a row of tiny pits on the margin (lid_a 0.12-0.24)
     lu = node(nt, 'ShaderNodeAttribute', _attribute_name="lid_u", _attribute_type='GEOMETRY')
     vu = node(nt, 'ShaderNodeCombineXYZ'); lnk(nt, math2('MULTIPLY', lu.outputs['Fac'], 2.4), vu.inputs['X'])
@@ -326,8 +326,8 @@ def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
     du = math2('DIVIDE', mv1.outputs['Distance'], 2.4)                 # mm to nearest opening along the margin
     da = math2('SUBTRACT', la.outputs['Fac'], 0.20)
     dist = math2('POWER', math2('ADD', math2('MULTIPLY', du, du), math2('MULTIPLY', da, da)), 0.5)
-    meib = mr(dist, 0.018, 0.042, 1.0, 0.0, 'SMOOTHSTEP')
-    h = math2('ADD', h, math2('MULTIPLY', meib, -1.2))
+    meib = mr(dist, 0.012, 0.03, 1.0, 0.0, 'SMOOTHSTEP')
+    h = math2('ADD', h, math2('MULTIPLY', meib, -0.6))
     bstr = mr(wet.outputs[0], 0.0, 1.0, 1.0, 0.25)
     bump = node(nt, 'ShaderNodeBump', Distance=0.000035)
     lnk(nt, bstr, bump.inputs['Strength']); lnk(nt, h, bump.inputs['Height'])
@@ -426,7 +426,7 @@ def face_proxies(coll, mat):
 def conjunctiva_material():
     m, nt, out = new_material("conjunctiva_fornix")
     p = node(nt, 'ShaderNodeBsdfPrincipled')
-    p.inputs['Base Color'].default_value = (0.36, 0.25, 0.235, 1)
+    p.inputs['Base Color'].default_value = (0.50, 0.385, 0.365, 1)
     p.inputs['Subsurface Weight'].default_value = 1.0
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.45, 0.35)
     p.inputs['Subsurface Scale'].default_value = 0.0004

@@ -154,7 +154,7 @@ def tearfilm_material():
     n3 = node(nt, 'ShaderNodeTexNoise', Scale=900.0, Detail=3.0, Roughness=0.5)
     lnk(nt, tc.outputs['Object'], n3.inputs['Vector'])
     hm = node(nt, 'ShaderNodeMath', _operation='MULTIPLY_ADD'); lnk(nt, n3.outputs['Factor'], hm.inputs[0]); hm.inputs[1].default_value = 2.0; lnk(nt, n2.outputs['Factor'], hm.inputs[2])
-    bump = node(nt, 'ShaderNodeBump', Strength=0.05, Distance=0.00002)
+    bump = node(nt, 'ShaderNodeBump', Strength=0.25, Distance=0.00002)
     lnk(nt, hm.outputs[0], bump.inputs['Height'])
     fr = node(nt, 'ShaderNodeFresnel', IOR=AQUEOUS_IOR); lnk(nt, bump.outputs[0], fr.inputs['Normal'])
     gl = node(nt, 'ShaderNodeBsdfGlossy', Roughness=0.02, _distribution='MULTI_GGX'); lnk(nt, bump.outputs[0], gl.inputs['Normal'])

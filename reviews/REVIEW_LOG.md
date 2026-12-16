@@ -33,3 +33,31 @@ Also queued for round 2 (other regions, informed by research on what makes CG ey
   face reads and the tear meniscus catches a line of light. Archway is now an emissive view (sky, horizon, dark
   verticals, frame) instead of a uniform rectangle. Tear-film unevenness restored (MNEE no longer used).
 - Lashes: rooted at the margin edge, denser, more forward; lower lashes shorter and finer.
+
+## Round 2 (`reviews/round2/`)
+| Region | For | Against |
+|---|---|---|
+| Full frame | Living catchlight (archway) up-right of the pupil; natural fissure (round medial U, acute lateral); skin texture visible | Crypts read as an even ring of identical black lens holes (polka dots); meshwork too cellular; lower margin a smooth orange band |
+| Nasal iris (100%) | Meshwork reads as tissue rather than hair | Cell net looks like crackle glaze; crypts black holes; bridge fibre curves read as straight needles |
+| Tear line (100%) | Iris bottom and lid relationship correct | Margin waxy and lip-like; meibomian openings render as scattered white sugar dots; meniscus only a faint grey line |
+| Upper margin (100%) | Lid margin falls off in focus believably (2 mm in front of the focal plane), wet pink edge | Radialised strands look like long neon rays |
+
+Changes for round 3 (weakest first): meshwork radialised moderately (cells 0.22 x 1.1 mm and 0.08 x 0.5 mm),
+broader softer strands with varied brightness, strand whitening reduced by a third; crypts cut to ~1/3, rounded,
+crossed by fine strands, no pale halos (crest computed before crypts); needle bridges removed. Lid margin zoned
+(wet mucosa 0.15 mm -> single irregular row of dark gland openings -> grey line -> anterior margin -> skin) using an
+along-margin coordinate; archway widened so the meniscus catches a longer line.
+
+## Round 3 (`reviews/round3/`)
+| Region | For | Against |
+|---|---|---|
+| Full frame | Iris now reads as a real blue iris (fine wavy radial texture, pale pupillary zone, ragged collarette, few small crypts, dark limbal ring); natural upper catchlight; eye looks alive, not creepy | Upper margin a bare ~0.7 mm band under the lashes (rolled-tube lid); lateral fornix saturated red |
+| Nasal iris (100%) | Fine pale trabecular net over deep blue in the caustic shadow reads as tissue; soft limbus; subtle vessels | Bright pupillary zone soft and finely streaked |
+| Pupil (100%) | Ruff beading holds up; photographer's head nicks the catchlight corner | Catchlight a flat mid-grey slab, not a bright highlight; pupillary zone looks like brushed fur |
+| Tear line (100%) | Single row of meibomian openings reads right | White sugar-like specks (skin pores under raking light); meniscus a dark line, not a wet bright line |
+| Temporal (100%) | Sclera falls into believable macro defocus; faint vessels | Door-gap highlight on the sclera a perfectly smooth stripe |
+
+Changes for round 4: steeper upper margin (lash line at the edge); fornix pale conjunctival pink; pores toned
+down 3x and finer; gland openings smaller; sky part of the archway brighter, ground darker (bright catchlight with
+modest fill); archway recentred (-8..25 deg azimuth) so the lower tear meniscus reflects it along the lid; pupillary
+meshwork less radial, micro-noise isotropic; scleral tear-film relief 5x stronger to break the highlight.

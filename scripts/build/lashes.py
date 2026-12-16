@@ -47,7 +47,7 @@ def lash_set(upper, rng, npts=26):
     xs = np.array(xs); n = len(xs)
     rows = rng.choice([0, 1, 2] if upper else [0, 1], n, p=[0.45, 0.38, 0.17] if upper else [0.65, 0.35])
     P0, nrm, b, T = frame_at(frame, xs)
-    a_root = 0.40 + 0.15 * rows + rng.normal(0, 0.035, n)
+    a_root = (0.26 + 0.13 * rows if upper else 0.40 + 0.15 * rows) + rng.normal(0, 0.03, n)
     h_root = np.interp(a_root, prof[:, 0], prof[:, 1]) - 0.06
     root = lid_point(P0, nrm, b, a_root, h_root)
     u = (xs - MEDIAL[0]) / span

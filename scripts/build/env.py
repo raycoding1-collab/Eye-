@@ -119,7 +119,7 @@ def rig_ajar(sc, coll=None, key_energy=900.0, key_az=86.0):
     # photographer's silhouette over the pupil
     # Placed up and slightly temporal (~21 deg off the lens axis): its reflection is a natural catchlight ~1.4 mm
     # up-right of the corneal apex, overlapping the pupil edge; the photographer's head nicks its lower-left corner.
-    corr = archway((1.7, -1.5 - D / 2 + 0.08, 1.5), 3.4, 2.6, 4.2, coll)
+    corr = archway((0.9, -1.5 - D / 2 + 0.08, 1.6), 3.6, 2.6, 4.2, coll)
     return {'key': key, 'fill': corr}
 
 
@@ -137,9 +137,9 @@ def archway(center, w, h, radiance, coll=None):
     tc = node(nt, 'ShaderNodeTexCoord')
     sep = node(nt, 'ShaderNodeSeparateXYZ'); lnk(nt, tc.outputs['UV'], sep.inputs[0])
     sky = node(nt, 'ShaderNodeValToRGB'); cr = sky.color_ramp
-    cr.elements[0].position = 0.0; cr.elements[0].color = (0.05, 0.045, 0.04, 1)        # ground
-    cr.elements[1].position = 1.0; cr.elements[1].color = (0.95, 0.97, 1.0, 1)          # sky top
-    for pos, col in [(0.30, (0.09, 0.08, 0.07, 1)), (0.34, (1.15, 1.12, 1.05, 1)), (0.55, (1.05, 1.04, 1.02, 1))]:
+    cr.elements[0].position = 0.0; cr.elements[0].color = (0.02, 0.018, 0.016, 1)       # ground in shade
+    cr.elements[1].position = 1.0; cr.elements[1].color = (1.9, 1.95, 2.0, 1)           # bright overcast sky
+    for pos, col in [(0.36, (0.04, 0.035, 0.03, 1)), (0.40, (2.4, 2.35, 2.2, 1)), (0.6, (2.1, 2.1, 2.05, 1))]:
         e = cr.elements.new(pos); e.color = col
     vz = sep.outputs['Y']
     lnk(nt, vz, sky.inputs['Fac'])
@@ -147,7 +147,7 @@ def archway(center, w, h, radiance, coll=None):
     vor = node(nt, 'ShaderNodeTexVoronoi', Scale=7.0, Randomness=0.9, _feature='F1')
     mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1.0, 0.04, 1.0)
     lnk(nt, tc.outputs['UV'], mp.inputs['Vector']); lnk(nt, mp.outputs[0], vor.inputs['Vector'])
-    trunk = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.04, 'From Max': 0.07, 'To Min': 0.12, 'To Max': 1.0})
+    trunk = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.03, 'From Max': 0.06, 'To Min': 0.03, 'To Max': 1.0})
     lnk(nt, vor.outputs['Distance'], trunk.inputs['Value'])
     low = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.55, 'From Max': 0.75, 'To Min': 0.0, 'To Max': 1.0})
     lnk(nt, vz, low.inputs['Value'])
