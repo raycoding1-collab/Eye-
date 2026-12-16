@@ -19,7 +19,7 @@ print(f"iris build {time.time()-t:.1f}s")
 if mode == 'clay':
     m, nt, o = util.new_material("clay"); d = util.node(nt, 'ShaderNodeBsdfDiffuse'); d.inputs['Color'].default_value = (0.6, 0.6, 0.6, 1)
     util.lnk(nt, d.outputs[0], o.inputs['Surface'])
-    for k in ('stroma', 'pigment', 'fibres'):
+    for k in [k for k in ('stroma', 'pigment', 'fibres') if objs.get(k)]:
         objs[k].data.materials.clear(); objs[k].data.materials.append(m)
 if mode == 'full':
     cornea.build(); globe.build()

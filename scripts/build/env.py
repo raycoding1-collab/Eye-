@@ -119,7 +119,7 @@ def rig_ajar(sc, coll=None, key_energy=900.0, key_az=86.0):
     # photographer's silhouette over the pupil
     # Placed up and slightly temporal (~21 deg off the lens axis): its reflection is a natural catchlight ~1.4 mm
     # up-right of the corneal apex, overlapping the pupil edge; the photographer's head nicks its lower-left corner.
-    corr = archway((1.7, -1.5 - D / 2 + 0.08, 1.5), 2.4, 2.6, 5.0, coll)
+    corr = archway((1.7, -1.5 - D / 2 + 0.08, 1.5), 3.4, 2.6, 4.2, coll)
     return {'key': key, 'fill': corr}
 
 

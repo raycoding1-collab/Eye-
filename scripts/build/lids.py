@@ -184,6 +184,7 @@ def skin_object(name, mat, res=0.045):
     bq = quads + nverts
     ob = util.mesh_from_arrays(name, verts, np.vstack([fq, bq]))
     util.set_point_attr(ob, "lid_a", np.r_[d.ravel(), np.full(nverts, 20.0)])
+    util.set_point_attr(ob, "lid_u", np.r_[(u * (LATERAL[0] - MEDIAL[0])).ravel(), np.zeros(nverts)])
     ob.data.materials.append(mat)
     return ob
 
@@ -278,7 +279,7 @@ def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
     m, nt, out = new_material(name)
     tc = node(nt, 'ShaderNodeTexCoord')
     la = node(nt, 'ShaderNodeAttribute', _attribute_name="lid_a", _attribute_type='GEOMETRY')
-    wet = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.26, 'From Max': 0.46, 'To Min': 1.0, 'To Max': 0.0})
+    wet = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.14, 'From Max': 0.30, 'To Min': 1.0, 'To Max': 0.0})
     lnk(nt, la.outputs['Fac'], wet.inputs['Value'])
     near = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.4, 'From Max': 2.5, 'To Min': 1.0, 'To Max': 0.0})
     lnk(nt, la.outputs['Fac'], near.inputs['Value'])
@@ -318,10 +319,14 @@ def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
     h = math2('ADD', h, math2('MULTIPLY', crink, 0.45))
     h = math2('ADD', h, math2('MULTIPLY', pore, -0.6))
     # meibomian gland openings: a row of tiny pits on the margin (lid_a 0.12-0.24)
-    mv = vor(5200.0, 'F1', (1.0, 1.0, 1.0), 0.6)
-    mdot = mr(mv.outputs['Distance'], 0.0, 0.16, 1.0, 0.0, 'SMOOTHSTEP')
-    band = math2('MULTIPLY', mr(la.outputs['Fac'], 0.10, 0.14, 0.0, 1.0), mr(la.outputs['Fac'], 0.22, 0.26, 1.0, 0.0))
-    meib = math2('MULTIPLY', mdot, band)
+    lu = node(nt, 'ShaderNodeAttribute', _attribute_name="lid_u", _attribute_type='GEOMETRY')
+    vu = node(nt, 'ShaderNodeCombineXYZ'); lnk(nt, math2('MULTIPLY', lu.outputs['Fac'], 2.4), vu.inputs['X'])
+    mv1 = node(nt, 'ShaderNodeTexVoronoi', Scale=1.0, Randomness=0.7, _feature='F1', _voronoi_dimensions='1D')
+    lnk(nt, math2('MULTIPLY', lu.outputs['Fac'], 2.4), mv1.inputs['W'])
+    du = math2('DIVIDE', mv1.outputs['Distance'], 2.4)                 # mm to nearest opening along the margin
+    da = math2('SUBTRACT', la.outputs['Fac'], 0.20)
+    dist = math2('POWER', math2('ADD', math2('MULTIPLY', du, du), math2('MULTIPLY', da, da)), 0.5)
+    meib = mr(dist, 0.018, 0.042, 1.0, 0.0, 'SMOOTHSTEP')
     h = math2('ADD', h, math2('MULTIPLY', meib, -1.2))
     bstr = mr(wet.outputs[0], 0.0, 1.0, 1.0, 0.25)
     bump = node(nt, 'ShaderNodeBump', Distance=0.000035)
@@ -341,11 +346,18 @@ def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
     lnk(nt, red.outputs[2], frc.inputs[6]); frc.inputs[7].default_value = (0.62, 0.48, 0.40, 1)
     fd = node(nt, 'ShaderNodeMix', _data_type='RGBA', _blend_type='MULTIPLY'); lnk(nt, math2('MULTIPLY', furrow1, 0.12), fd.inputs[0])
     lnk(nt, frc.outputs[2], fd.inputs[6]); fd.inputs[7].default_value = (0.6, 0.5, 0.48, 1)
-    muc = node(nt, 'ShaderNodeRGB'); muc.outputs[0].default_value = (0.50, 0.25, 0.22, 1)
+    zr = node(nt, 'ShaderNodeValToRGB'); cr = zr.color_ramp
+    cr.elements[0].position = 0.0; cr.elements[0].color = (0.50, 0.24, 0.21, 1)       # wet mucosa
+    cr.elements[1].position = 1.0; cr.elements[1].color = (1, 1, 1, 0)
+    for pos, c_ in [(0.14, (0.47, 0.25, 0.22, 1)), (0.26, (0.34, 0.22, 0.20, 1)),        # grey line (darker)
+                    (0.32, (0.44, 0.29, 0.25, 1)), (0.55, (0.44, 0.30, 0.25, 1))]:
+        e = cr.elements.new(pos); e.color = c_
+    lnk(nt, la.outputs['Fac'], zr.inputs['Fac'])
+    zone = mr(la.outputs['Fac'], 0.45, 0.75, 1.0, 0.0)
     col = node(nt, 'ShaderNodeMix', _data_type='RGBA')
-    lnk(nt, wet.outputs[0], col.inputs[0]); lnk(nt, fd.outputs[2], col.inputs[6]); lnk(nt, muc.outputs[0], col.inputs[7])
+    lnk(nt, zone, col.inputs[0]); lnk(nt, fd.outputs[2], col.inputs[6]); lnk(nt, zr.outputs['Color'], col.inputs[7])
     meibc = node(nt, 'ShaderNodeMix', _data_type='RGBA', _blend_type='MULTIPLY'); lnk(nt, math2('MULTIPLY', meib, 0.6), meibc.inputs[0])
-    lnk(nt, col.outputs[2], meibc.inputs[6]); meibc.inputs[7].default_value = (0.55, 0.42, 0.38, 1)
+    lnk(nt, col.outputs[2], meibc.inputs[6]); meibc.inputs[7].default_value = (0.35, 0.22, 0.2, 1)
     # roughness: oily and broken on skin, rougher in furrows; wet margin glossy
     n_r = node(nt, 'ShaderNodeTexNoise', Scale=520.0, Detail=6.0, Roughness=0.7)
     lnk(nt, tc.outputs['Object'], n_r.inputs['Vector'])

@@ -196,9 +196,9 @@ class Iris:
         Ac = 0.080 + 0.030 * fA(self.th)[None]
         Wc = 0.034 + 0.010 * fW(self.th)[None]
         # trabecular meshwork: coarse + fine in the ciliary zone, finer and more radial in the pupillary zone
-        mc = self._meshwork(0.20, 0.85, SEED + 11, width=0.34)
-        mf = self._meshwork(0.075, 0.32, SEED + 12, warp=0.3, width=0.32)
-        mp_ = self._meshwork(0.045, 0.24, SEED + 13, warp=0.25, width=0.32)
+        mc = self._meshwork(0.22, 1.1, SEED + 11, width=0.42, warp=0.5)
+        mf = self._meshwork(0.08, 0.50, SEED + 12, warp=0.45, width=0.38)
+        mp_ = self._meshwork(0.045, 0.45, SEED + 13, warp=0.3, width=0.32)
         self.mesh_f = mf
         C = Ac * np.exp(-np.abs((V - VC) / Wc) ** 3) * np.clip(1 + 0.2 * lump, 0.5, 1.5) * np.clip(0.75 + 0.35 * mf, 0.4, 1.2)
 
@@ -223,7 +223,7 @@ class Iris:
         self.H_precrypt = H.copy()
 
         # 7. Fuchs crypts: selected gaps of a mid-scale meshwork, so each crypt is bounded by trabeculae
-        self._meshwork(0.30, 0.62, SEED + 14, warp=0.45, width=0.3)
+        self._meshwork(0.34, 0.95, SEED + 14, warp=0.5, width=0.3)
         edge, cellr, cid, data, sc_t, sc_r, R0m = self._last_mesh
         crng = np.random.default_rng(SEED + 15)
         ncell = len(data)
@@ -233,10 +233,12 @@ class Iris:
         near = (cv > cvc + 0.02) & (cv < cvc + 0.32)
         peri = (cv > 0.55) & (cv < 0.86)
         pupz = (cv > 0.08) & (cv < cvc - 0.06)
-        pick = (near & (crng.random(ncell) < 0.45)) | (peri & (crng.random(ncell) < 0.22)) | (pupz & (crng.random(ncell) < 0.06))
-        depth = crng.uniform(0.3, 0.85, ncell) * pick
+        pick = (near & (crng.random(ncell) < 0.20)) | (peri & (crng.random(ncell) < 0.07))
+        depth = crng.uniform(0.15, 0.8, ncell) ** 1.3 * pick
         inner = np.clip((0.50 - cellr) / 0.28, 0, 1) ** 0.75 * np.clip((edge - 0.06) / 0.2, 0, 1)   # rounded lens inside the cell
         Cr = depth[cid] * inner
+        # fine trabeculae cross over the crypt openings (they bridge it rather than ending at its rim)
+        Cr = Cr * (1 - 0.85 * np.clip(self.mesh_f, 0, 1))
         self.crypts = [(float(cth[i]), float(cv[i]), 0.3 * 0.5, 0.7 * 0.5) for i in np.nonzero(pick)[0]]
         floor = self.hbot[:, None] + 0.012
         H = H * (1 - Cr) + floor * Cr
@@ -263,12 +265,18 @@ class Iris:
             (0.55, .08, .32, .90), (0.72, .035, .17, .66), (0.85, .012, .055, .26), (0.93, .005, .018, .07),
             (1.00, .003, .006, .02)])
         alb = np.stack([np.interp(vp, stops[:, 0], stops[:, c]) for c in (1, 2, 3)], -1)
-        smooth = gaussian_filter(self.H, sigma=(self.NV * 0.015, self.NT * 0.006), mode=('nearest', 'wrap'))
-        crest = np.clip((self.H - smooth) / 0.05, -1, 1)
+        # crest from the pre-crypt surface, so crypt rims do not read as pale halos
+        smooth = gaussian_filter(self.H_precrypt, sigma=(self.NV * 0.015, self.NT * 0.006), mode=('nearest', 'wrap'))
+        crest = np.clip((self.H_precrypt - smooth) / 0.05, -1, 1)
         ice = np.array([0.58, 0.78, 0.98])
-        wpos = np.clip(crest, 0, 1)[..., None] * 0.5 * (1 - smoothstep(0.7, 0.9, vp))[..., None]
+        wpos = np.clip(crest, 0, 1)[..., None] * 0.32 * (1 - smoothstep(0.7, 0.9, vp))[..., None]
+        # strands differ in brightness: some bundles catch more scattering tissue than others
+        rv = np.random.default_rng(SEED + 9)
+        vary = gaussian_filter(rv.normal(size=self.H.shape), sigma=(self.NV * 0.025, self.NT * 0.0025), mode=('nearest', 'wrap'))
+        vary = np.clip(0.8 + 0.45 * vary / vary.std(), 0.25, 1.4)
+        wpos = wpos * vary[..., None]
         alb = alb + wpos * (ice - alb)
-        alb *= (1 + 0.6 * np.clip(crest, -1, 0))[..., None]
+        alb *= (1 + 0.45 * np.clip(crest, -1, 0))[..., None]
         alb *= (1 + 0.10 * self.sector(self.th))[None, :, None]
         # break up the comb: fibre-scale streaks (long radially, narrow around) and patchy brightness
         rs = np.random.default_rng(SEED + 7)
@@ -408,7 +416,7 @@ class Iris:
             add(path, v0, v1, r0, lift, max(8, int((v1 - v0) * 110)), follow=0.7 if depth_class >= 0.9 else 0.3)
         # bridges: short arches straddling crypts
         for (th0, v0c, hw, hl) in self.crypts:
-            for b in range(rng.integers(0, 4)):
+            for b in range(0):
                 tt = th0 + rng.normal(0, 0.6 * hw) / (PUPIL_R + v0c * DV_MM)
                 va = v0c - hl / DV_MM * rng.uniform(1.0, 1.5); vb_ = v0c + hl / DV_MM * rng.uniform(1.0, 1.5)
                 path = self._path(tt, va, rng.uniform(0.005, 0.03), rng.normal(0, 0.05))
@@ -421,6 +429,9 @@ class Iris:
             path = self._path(th0, v0, rng.uniform(0.02, 0.07), rng.normal(0, 0.06))
             r0 = rng.uniform(0.008, 0.016)
             add(path, v0, v1, r0, r0 * rng.uniform(-0.8, 0.3), max(6, int((v1 - v0) * 140)), follow=0.3)
+        if not polys:
+            print("iris fibres: none (stroma meshwork carries the trabeculae)")
+            return None
         ob = util.curves_object("iris_fibres", polys, radii, {"vmid": vmid, "shade": shade})
         a = ob.data.attributes.new("vpt", 'FLOAT', 'POINT')
         a.data.foreach_set('value', np.concatenate(vpts).astype(np.float32))
