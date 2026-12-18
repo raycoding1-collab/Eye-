@@ -9,13 +9,16 @@ D=renders/final_4k
 LOG=/tmp/claude-0/s/223755349560/log_final.txt
 ARGS="--res 3840 --strips 8 --overlap 48 --samples 256 --rig ajar --quality final --threshold 0.01 --lightgroups"
 commit() { local msg="$1"; shift; [ $# -gt 0 ] && git add -A "$@" >/dev/null 2>&1; git commit -q -m "$msg
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01TN6JeCY5EjruoZFnjfCQnz" >/dev/null 2>&1; for i in 1 2 3 4; do git push -q origin claude/determined-franklin-7mn3z1 && break; sleep $((i*5)); done; }
 while true; do
   n=$(ls $D/strip_0?.exr.json 2>/dev/null | wc -l)
   for f in $D/strip_0?.exr.json; do
     [ -e "$f" ] || continue
-    git ls-files --error-unmatch "$f" >/dev/null 2>&1 || { git add $D/$(basename "$f" .exr.json)* ; commit "Final 4K: $(basename "$f" .exr.json)"; }
+    if ! git ls-files --error-unmatch "$f" >/dev/null 2>&1 || ! git diff --quiet -- "$f" 2>/dev/null; then
+      git add $D/$(basename "$f" .exr.json)* ; commit "Final 4K: $(basename "$f" .exr.json)"
+    fi
   done
   [ "$n" -ge 8 ] && break
   if ! pgrep -f "scripts.render_final" >/dev/null; then
