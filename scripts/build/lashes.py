@@ -89,7 +89,7 @@ def lash_set(upper, rng, npts=26):
     return [p * MM for p in pts], [r * MM for r in radii]
 
 
-def vellus_set(upper, rng, count=700):
+def vellus_set(upper, rng, count=220):
     frame = margin_frame(upper)
     x = frame[0]
     xs = rng.uniform(MEDIAL[0] + 1, LATERAL[0] - 1, count)
@@ -108,7 +108,7 @@ def vellus_set(upper, rng, count=700):
     s = np.linspace(0, 1, npts)
     bend = rot(d, np.cross(d, nloc), -np.radians(rng.uniform(5, 25, count)))
     pts = root[:, None] + (d[:, None] * (1 - s[None, :, None] * 0.3) + bend[:, None] * s[None, :, None] * 0.3) * (L[:, None] * s[None])[..., None]
-    r0 = rng.uniform(0.003, 0.006, count)
+    r0 = rng.uniform(0.002, 0.0045, count)
     radii = r0[:, None] * (1 - 0.8 * s[None])
     return [p * MM for p in pts], [r * MM for r in radii]
 
@@ -118,9 +118,9 @@ def lash_material():
     h = node(nt, 'ShaderNodeBsdfHairPrincipled', _model='CHIANG', _parametrization='MELANIN')
     h.inputs['Melanin'].default_value = 0.93
     h.inputs['Melanin Redness'].default_value = 0.35
-    h.inputs['Roughness'].default_value = 0.22
-    h.inputs['Radial Roughness'].default_value = 0.35
-    h.inputs['Coat'].default_value = 0.08
+    h.inputs['Roughness'].default_value = 0.17
+    h.inputs['Radial Roughness'].default_value = 0.3
+    h.inputs['Coat'].default_value = 0.25
     h.inputs['IOR'].default_value = 1.55
     h.inputs['Random Roughness'].default_value = 0.2
     h.inputs['Random Color'].default_value = 0.2
@@ -131,7 +131,7 @@ def lash_material():
 def vellus_material():
     m, nt, out = new_material("vellus")
     h = node(nt, 'ShaderNodeBsdfHairPrincipled', _model='CHIANG', _parametrization='MELANIN')
-    h.inputs['Melanin'].default_value = 0.18
+    h.inputs['Melanin'].default_value = 0.35
     h.inputs['Melanin Redness'].default_value = 0.5
     h.inputs['Roughness'].default_value = 0.3
     h.inputs['Radial Roughness'].default_value = 0.4

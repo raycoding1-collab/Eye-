@@ -102,11 +102,12 @@ def to_display(rgb, outbase, look, exposure):
     bpy.data.images.remove(img)
 
 
-def finish(inp, outbase, hal, gr, look, exposure):
+def finish(inp, outbase, hal, gr, look, exposure, vig=True):
     a = load_exr(inp)
     rgb = a[..., :3].astype(np.float32)
     w = rgb.shape[1]
-    rgb = vignette(rgb)
+    if vig:
+        rgb = vignette(rgb)
     if hal > 0:
         rgb = halation(rgb, hal, w)
     if gr > 0:
@@ -123,5 +124,6 @@ if __name__ == '__main__':
         ap.add_argument('cmd'); ap.add_argument('inp'); ap.add_argument('outbase')
         ap.add_argument('--halation', type=float, default=0.04); ap.add_argument('--grain', type=float, default=0.018)
         ap.add_argument('--look', default='AgX - Base Contrast'); ap.add_argument('--exposure', type=float, default=0.0)
+        ap.add_argument('--no-vignette', action='store_true')
         a = ap.parse_args()
-        finish(a.inp, a.outbase, a.halation, a.grain, a.look, a.exposure)
+        finish(a.inp, a.outbase, a.halation, a.grain, a.look, a.exposure, not a.no_vignette)

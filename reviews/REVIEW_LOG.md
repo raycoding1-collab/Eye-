@@ -61,3 +61,24 @@ Changes for round 4: steeper upper margin (lash line at the edge); fornix pale c
 down 3x and finer; gland openings smaller; sky part of the archway brighter, ground darker (bright catchlight with
 modest fill); archway recentred (-8..25 deg azimuth) so the lower tear meniscus reflects it along the lid; pupillary
 meshwork less radial, micro-noise isotropic; scleral tear-film relief 5x stronger to break the highlight.
+
+## Round 4 (`reviews/round4/`) and blind test 1
+Full frame: bright window catchlight with the photographer's silhouette over the pupil (eye reads alive, not
+creepy); lash line at the lid edge; calmer canthus colours. Pupil crop: pupillary zone now fibrous rather than fur.
+
+**Blind test 1** (fresh subagent, 6 shuffled metadata-free 512 px crops of iris/pupil, limbus, tear line; no code
+or notes shown; key in `reviews/blind/blind1_key.json`): **all six judged CG, 75-85 % confidence.** Flaws named:
+1. iris fibres an evenly bright, translucent, glowing web without self-shadowing; Voronoi-like crossings;
+2. denoiser watercolour smear and no grain; 3. no crisp focal plane; 4. corneal reflection visible over the pupil
+but not over the iris; 5. lid margin dry/waxy, scattered white bumps, flat lashes, meniscus too uniform;
+6. ruff a regular ribbed coil; 7. sclera/limbus flat.
+
+Denoising check (`round4/tearline_denoise_check.png`): the white bumps are present without denoising too, so they
+are geometry (out-of-focus vellus hairs blurred into dots), not denoiser artefacts; 192 spp is very noisy before
+denoising, which explains the smear.
+
+Changes for round 5: iris SSS radius 90 -> 40 um (form shading instead of glow), relief +40 %, painted strand
+whitening nearly halved; archway sky 2.5x brighter (catchlight reads over iris too); ruff beads irregular in spacing,
+height and lip width; skin SSS smaller, more specular; meniscus width varies along the lid; glossier lashes;
+vellus hairs cut by two-thirds and finer; pixel filter 1.2 -> 1.0; review crops at 384 spp and finished with grain
+and halation so judges see final-look pixels.

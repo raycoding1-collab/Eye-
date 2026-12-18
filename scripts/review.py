@@ -18,6 +18,7 @@ if __name__ == '__main__':
     ap.add_argument('outdir'); ap.add_argument('--crops', default=','.join(CROPS))
     ap.add_argument('--samples', type=int, default=256); ap.add_argument('--full', type=int, default=0)
     ap.add_argument('--full-samples', type=int, default=192)
+    ap.add_argument('--finish', action='store_true', help='render EXR and apply halation + grain (no vignette)')
     a, extra = ap.parse_known_args()
     os.makedirs(a.outdir, exist_ok=True)
     if a.full:
@@ -33,6 +34,15 @@ if __name__ == '__main__':
             continue
         x0, y0, x1, y1 = CROPS[name]
         t = time.time()
-        subprocess.run([sys.executable, '-m', 'scripts.scene', '--res', '3840', '--samples', str(a.samples),
-                        '--crop', f"{x0},{y0},{x1},{y1}", '--out', out] + extra, check=True)
+        if a.finish:
+            exr = os.path.join(a.outdir, f"crop_{name}.exr")
+            subprocess.run([sys.executable, '-m', 'scripts.scene', '--res', '3840', '--samples', str(a.samples), '--exr',
+                            '--crop', f"{x0},{y0},{x1},{y1}", '--out', exr] + extra, check=True)
+            ex = extra[extra.index('--exposure') + 1] if '--exposure' in extra else '0'
+            lk = extra[extra.index('--look') + 1] if '--look' in extra else 'AgX - Base Contrast'
+            subprocess.run([sys.executable, '-m', 'scripts.post', 'finish', exr, out[:-4], '--exposure', ex, '--look', lk,
+                            '--no-vignette'], check=True)
+        else:
+            subprocess.run([sys.executable, '-m', 'scripts.scene', '--res', '3840', '--samples', str(a.samples),
+                            '--crop', f"{x0},{y0},{x1},{y1}", '--out', out] + extra, check=True)
         print(f"crop {name} {time.time() - t:.0f}s", flush=True)

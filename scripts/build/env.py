@@ -138,8 +138,8 @@ def archway(center, w, h, radiance, coll=None):
     sep = node(nt, 'ShaderNodeSeparateXYZ'); lnk(nt, tc.outputs['UV'], sep.inputs[0])
     sky = node(nt, 'ShaderNodeValToRGB'); cr = sky.color_ramp
     cr.elements[0].position = 0.0; cr.elements[0].color = (0.02, 0.018, 0.016, 1)       # ground in shade
-    cr.elements[1].position = 1.0; cr.elements[1].color = (1.9, 1.95, 2.0, 1)           # bright overcast sky
-    for pos, col in [(0.36, (0.04, 0.035, 0.03, 1)), (0.40, (2.4, 2.35, 2.2, 1)), (0.6, (2.1, 2.1, 2.05, 1))]:
+    cr.elements[1].position = 1.0; cr.elements[1].color = (4.8, 4.9, 5.0, 1)           # bright overcast sky
+    for pos, col in [(0.36, (0.04, 0.035, 0.03, 1)), (0.40, (6.0, 5.9, 5.5, 1)), (0.6, (5.2, 5.2, 5.1, 1))]:
         e = cr.elements.new(pos); e.color = col
     vz = sep.outputs['Y']
     lnk(nt, vz, sky.inputs['Fac'])

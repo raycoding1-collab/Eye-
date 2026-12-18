@@ -202,7 +202,7 @@ class Iris:
         self.mesh_f = mf
         C = Ac * np.exp(-np.abs((V - VC) / Wc) ** 3) * np.clip(1 + 0.2 * lump, 0.5, 1.5) * np.clip(0.75 + 0.35 * mf, 0.4, 1.2)
 
-        rc = 0.070 * mc + 0.032 * mf + 0.6 * R - 0.035
+        rc = 0.10 * mc + 0.045 * mf + 0.6 * R - 0.045
         rp = 0.022 * mp_ + 0.5 * P - 0.012
         relief = cil * rc + (1 - cil) * rp
         relief = np.maximum(relief, C - 0.02)
@@ -245,9 +245,14 @@ class Iris:
         self.Cr = Cr
 
         # 8. pupillary ruff: crenellated pigment rim (geometry lip; colour handled in albedo)
-        nb = 150
-        fr = fbm1(rng, 20, 1.0)
-        bead = np.abs(np.sin(0.5 * nb * self.th + 0.9 * fr(self.th))) ** 0.6
+        # beads at irregular spacing with random heights (crinkled, uneven pigment frill)
+        rb = np.random.default_rng(SEED + 21)
+        centers = np.cumsum(rb.gamma(3.0, 2 * np.pi / 150 / 3.0, 400)); centers = centers[centers < 2 * np.pi]
+        bead = np.zeros_like(self.th)
+        for c0, hgt, wid in zip(centers, rb.uniform(0.3, 1.0, len(centers)), rb.uniform(0.006, 0.02, len(centers))):
+            dth = (self.th - c0 + np.pi) % (2 * np.pi) - np.pi
+            bead = np.maximum(bead, hgt * np.exp(-(dth / wid) ** 2))
+        self.lipw = 0.016 * (1 + 0.45 * fbm1(rb, 12, 1.0)(self.th))
         ruffm = 1 - smoothstep(0.0, 0.035, V)
         H -= 0.07 * (1 - smoothstep(0.0, 0.04, V))       # stroma thins and tucks under the pigment lip
         self.ruff = ruffm
@@ -269,7 +274,7 @@ class Iris:
         smooth = gaussian_filter(self.H_precrypt, sigma=(self.NV * 0.015, self.NT * 0.006), mode=('nearest', 'wrap'))
         crest = np.clip((self.H_precrypt - smooth) / 0.05, -1, 1)
         ice = np.array([0.58, 0.78, 0.98])
-        wpos = np.clip(crest, 0, 1)[..., None] * 0.32 * (1 - smoothstep(0.7, 0.9, vp))[..., None]
+        wpos = np.clip(crest, 0, 1)[..., None] * 0.18 * (1 - smoothstep(0.7, 0.9, vp))[..., None]
         # strands differ in brightness: some bundles catch more scattering tissue than others
         rv = np.random.default_rng(SEED + 9)
         vary = gaussian_filter(rv.normal(size=self.H.shape), sigma=(self.NV * 0.025, self.NT * 0.0025), mode=('nearest', 'wrap'))
@@ -353,7 +358,7 @@ class Iris:
         # ruff: rolled pigment lip, ~0.1 mm wide, beaded; highest just outside the margin, rounded into the pupil
         top0 = self.H[min(self.NV - 1, int(0.045 / self.dv))][None, :]
         bead = self.bead[None, :]
-        prof = np.exp(-((vb[:, None] - 0.006) / 0.016) ** 2)
+        prof = np.exp(-((vb[:, None] - 0.006) / np.clip(self.lipw, 0.007, 0.03)[None, :]) ** 2)
         lip_h = top0 + 0.008 + 0.030 * bead * (0.7 + 0.6 * self.rng.random(bead.shape))
         hb = hb + (lip_h - hb) * np.clip(prof * 1.25, 0, 1) * (vb[:, None] < 0.04)
         hb = np.where(vb[:, None] < -0.006, hb - (vb[:, None] + 0.006) * 4.0 * 0 - 0.05 * smoothstep(-0.006, -0.016, vb[:, None]), hb)
@@ -449,7 +454,7 @@ def stroma_material():
     lnk(nt, at.outputs['Color'], p.inputs['Base Color'])
     p.inputs['Subsurface Weight'].default_value = 1.0
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.5, 0.22)
-    p.inputs['Subsurface Scale'].default_value = 0.00009
+    p.inputs['Subsurface Scale'].default_value = 0.00004
     p.inputs['Subsurface Anisotropy'].default_value = 0.4
     p.inputs['IOR'].default_value = 1.05          # tissue (~1.40) immersed in aqueous (1.336)
     p.inputs['Roughness'].default_value = 0.5

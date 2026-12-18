@@ -149,7 +149,7 @@ def render_settings(sc, w, h, samples, threshold=0.01, denoise=True, guiding=Fal
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.resolution_percentage = pct
     sc.render.film_transparent = False
-    sc.render.filter_size = 1.2
+    sc.render.filter_size = 1.0
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Base Contrast'
     sc.render.image_settings.file_format = 'PNG'

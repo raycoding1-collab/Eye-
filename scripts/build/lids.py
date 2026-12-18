@@ -221,6 +221,8 @@ def meniscus(upper, frame, name):
     ca = ca[::-1] if False else ca
     u = (x - MEDIAL[0]) / (LATERAL[0] - MEDIAL[0])
     taper = smoothstep(0.02, 0.12, u) * (1 - smoothstep(0.88, 0.98, u)) * 0.85 + 0.15
+    rm = np.random.default_rng(SEED + (11 if upper else 12))
+    taper = taper * (1 + sum(rm.uniform(0.08, 0.18) * np.sin(2 * np.pi * rm.uniform(1, 6) * u + rm.uniform(0, 6.3)) for _ in range(3)))
     R = np.linalg.norm(P0, axis=1)[:, None, None]
     A = (ca[None, :] * taper[:, None])[..., None] / R
     Hh = (ch[None, :] * taper[:, None])[..., None]
@@ -372,9 +374,9 @@ def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
     lnk(nt, rmix.outputs[0], p.inputs['Roughness'])
     p.inputs['Subsurface Weight'].default_value = 1.0
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.42, 0.22)
-    p.inputs['Subsurface Scale'].default_value = 0.0005
+    p.inputs['Subsurface Scale'].default_value = 0.00032
     p.inputs['IOR'].default_value = 1.42
-    p.inputs['Specular IOR Level'].default_value = 0.5
+    p.inputs['Specular IOR Level'].default_value = 0.62
     lnk(nt, bump.outputs[0], p.inputs['Normal'])
     lnk(nt, p.outputs[0], out.inputs['Surface'])
     return m
