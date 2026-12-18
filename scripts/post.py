@@ -35,7 +35,10 @@ def save_exr(arr, path):
 
 def stitch(out, strips):
     """Each strip EXR has a sidecar JSON {"y0": first row in the full frame, "h": rows, "W": width, "H": height}."""
-    meta = [json.load(open(s + ".json")) for s in strips]
+    import re
+    def meta_path(s):
+        return s + ".json" if os.path.exists(s + ".json") else re.sub(r'_(key|fill)\.exr$', '.exr', s) + ".json"
+    meta = [json.load(open(meta_path(s))) for s in strips]
     W, H = meta[0]["W"], meta[0]["H"]
     acc = np.zeros((H, W, 4), np.float64); wsum = np.zeros((H, 1, 1), np.float64)
     for s, m in zip(strips, meta):

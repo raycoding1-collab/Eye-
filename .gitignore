@@ -3,3 +3,5 @@ __pycache__/
 /tmp/
 *.exr.tmp
 build_cache/
+renders/final/eye_film_frames/
+renders/final_4k/full*.exr
