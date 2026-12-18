@@ -82,3 +82,33 @@ whitening nearly halved; archway sky 2.5x brighter (catchlight reads over iris t
 height and lip width; skin SSS smaller, more specular; meniscus width varies along the lid; glossier lashes;
 vellus hairs cut by two-thirds and finer; pixel filter 1.2 -> 1.0; review crops at 384 spp and finished with grain
 and halation so judges see final-look pixels.
+
+## Direction change and anime-hyperreal rounds (`reviews/anime1..4/`)
+See `docs/DIRECTION_CHANGE.md`. Physical glow pushed (no emission), idealised anatomy, smaller pupil, tighter framing,
+saturated luminous palette, darker room, smaller brighter window (bright catchlight with low fill).
+
+**Impact test 1** (fresh subagent, one look at `anime3/full_960.png`): remembered "a huge, wide-open eye with an
+electric-blue iris ... staring straight at me"; details that stuck: the pale aqua ring around the pupil and the
+square window highlight in the pupil. Felt: watched, uneasy. Hard to look away: 7/10. Off: temporal sclera like
+porcelain/prosthetic; near-black nasal corner with a reddish lump; lashes painted/combed, lower lashes like stray
+hairs; too saturated. Not just "a blue eye", so composition and light pass; realism items fixed for the final:
+sclera specular removed (gloss only from the tear film) and SSS tightened; upper lid lowered ~0.5 mm (relaxed, not
+staring); caruncle smaller and paler; lower lashes sparser and shorter; upper lashes less regular; finished with
+AgX Medium High Contrast (less saturation) and a 0.6-stop darkroom burn on the temporal sclera.
+Verification: `anime4/full_640_finished.png`.
+
+## Final (`renders/final/`)
+4K still `eye_4k.png` (16-bit) / `eye_4k.jpg`; film `eye_film.mp4` (7 s, 1920x1080, 24 fps). Rendered as 8 overlapping
+strips (256 spp, adaptive 0.01, OIDN), 53-66 min each, with denoised key/fill light-group passes for the film.
+100% inspection (`reviews/final_100_*.png`):
+- Pupil/iris: crisp window catchlight with the viewer's silhouette; beaded irregular ruff; fibrous ice-blue pupillary
+  zone, ragged collarette, glacier-like trabeculae over deep blue crevasses. Holds up.
+- Inner canthus: dark, soft, quiet. Temporal: door-gap reflection bends correctly on the corneal limb; sclera vessels
+  and broken wet highlight; warm lid reflected in the corneal edge.
+- **Open flaw:** where lid skin is in the focal plane (lower lid, upper margin), the polygonal skin-furrow network is
+  more regular and crisper than real skin ("crackle glaze"). Not visible at full-frame size. Fix prepared (softer,
+  domain-warped, lower-contrast network); needs strips 1, 2, 6 and 7 re-rendered (~4 h).
+Tests: blind test 1 judged all six crops CG (before the iris/skin/sclera rebuilds); impact test 1 scored 7/10
+"hard to look away" and its realism notes were fixed before the final. A second blind test was not run: after the
+change to an anime-hyperreal target, "passes as a photograph" is no longer the goal, so the brief's two-clean-passes
+gate was not met and is not claimed.
