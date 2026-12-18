@@ -64,7 +64,7 @@ def halation(rgb, strength, width):
     return rgb[..., :3] + strength * g[..., None] * tint
 
 
-def vignette(rgb, stops=0.8):
+def vignette(rgb, stops=1.1):
     """Natural light falloff of a 100 mm macro lens at ~1:1 (cos^4 plus mechanical), ~0.8 stop in the corners."""
     h, w, _ = rgb.shape
     yy, xx = np.mgrid[0:h, 0:w]
@@ -122,7 +122,7 @@ if __name__ == '__main__':
     else:
         ap = argparse.ArgumentParser()
         ap.add_argument('cmd'); ap.add_argument('inp'); ap.add_argument('outbase')
-        ap.add_argument('--halation', type=float, default=0.04); ap.add_argument('--grain', type=float, default=0.018)
+        ap.add_argument('--halation', type=float, default=0.06); ap.add_argument('--grain', type=float, default=0.018)
         ap.add_argument('--look', default='AgX - Base Contrast'); ap.add_argument('--exposure', type=float, default=0.0)
         ap.add_argument('--no-vignette', action='store_true')
         a = ap.parse_args()

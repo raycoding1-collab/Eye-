@@ -92,8 +92,8 @@ def rig_ajar(sc, coll=None, key_energy=1150.0, key_az=86.0):
     """A dark stone room. The only light: a door left ajar 2.5 m away on the temporal side, a 6 cm gap onto a
     sunlit (4300 K) courtyard wall. Far behind the viewer, a dim corridor doorway (cool daylight, ~1/300)."""
     world_black(sc)
-    wall = diffuse_mat("plaster", (0.09, 0.08, 0.07), 0.9)
-    floor = diffuse_mat("floor", (0.06, 0.045, 0.035), 0.6)
+    wall = diffuse_mat("plaster", (0.05, 0.045, 0.04), 0.9)
+    floor = diffuse_mat("floor", (0.035, 0.027, 0.022), 0.6)
     door = diffuse_mat("door_wood", (0.05, 0.035, 0.025), 0.5)
     W, D, Hh = 7.0, 9.0, 4.4
     zc = Hh / 2 - 1.55                     # walls span floor (-1.55 m) to ceiling
@@ -119,7 +119,7 @@ def rig_ajar(sc, coll=None, key_energy=1150.0, key_az=86.0):
     # photographer's silhouette over the pupil
     # Placed up and slightly temporal (~21 deg off the lens axis): its reflection is a natural catchlight ~1.4 mm
     # up-right of the corneal apex, overlapping the pupil edge; the photographer's head nicks its lower-left corner.
-    corr = archway((0.9, -1.5 - D / 2 + 0.08, 1.45), 1.8, 1.6, 4.2, coll)
+    corr = archway((0.9, -1.5 - D / 2 + 0.08, 1.35), 1.4, 1.25, 4.2, coll)
     return {'key': key, 'fill': corr}
 
 
