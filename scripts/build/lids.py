@@ -289,9 +289,16 @@ def skin_material(name="skin", base=(0.42, 0.29, 0.235)):
     near = node(nt, 'ShaderNodeMapRange', **{'From Min': 0.4, 'From Max': 2.5, 'To Min': 1.0, 'To Max': 0.0})
     lnk(nt, la.outputs['Fac'], near.inputs['Value'])
 
+    # domain warp shared by the skin networks: real furrow polygons are irregular, never a clean Voronoi tiling
+    wn = node(nt, 'ShaderNodeTexNoise', Scale=1800.0, Detail=2.0, Roughness=0.5)
+    lnk(nt, tc.outputs['Object'], wn.inputs['Vector'])
+    wc = node(nt, 'ShaderNodeVectorMath', _operation='SUBTRACT'); lnk(nt, wn.outputs['Color'], wc.inputs[0]); wc.inputs[1].default_value = (0.5, 0.5, 0.5)
+    ws = node(nt, 'ShaderNodeVectorMath', _operation='SCALE'); lnk(nt, wc.outputs[0], ws.inputs[0]); ws.inputs['Scale'].default_value = 0.00011
+    wco = node(nt, 'ShaderNodeVectorMath', _operation='ADD'); lnk(nt, tc.outputs['Object'], wco.inputs[0]); lnk(nt, ws.outputs[0], wco.inputs[1])
+
     def vor(scale, feature, stretch=(1.0, 1.0, 1.0), rnd=1.0):
         mp = node(nt, 'ShaderNodeMapping'); mp.inputs['Scale'].default_value = stretch
-        lnk(nt, tc.outputs['Object'], mp.inputs['Vector'])
+        lnk(nt, wco.outputs[0], mp.inputs['Vector'])
         v = node(nt, 'ShaderNodeTexVoronoi', Scale=scale, Randomness=rnd, _feature=feature)
         lnk(nt, mp.outputs[0], v.inputs['Vector'])
         return v
@@ -309,7 +316,7 @@ def skin_material(name="skin", base=(0.42, 0.29, 0.235)):
         return n.outputs[0]
 
     f1 = vor(4300.0, 'DISTANCE_TO_EDGE', (1.0, 1.0, 1.7), 0.9)
-    furrow1 = mr(f1.outputs['Distance'], 0.0, 0.07, 1.0, 0.0, 'SMOOTHSTEP')
+    furrow1 = mr(f1.outputs['Distance'], 0.0, 0.11, 1.0, 0.0, 'SMOOTHSTEP')
     f2 = vor(10500.0, 'DISTANCE_TO_EDGE', (1.0, 1.0, 1.3), 1.0)
     furrow2 = mr(f2.outputs['Distance'], 0.0, 0.08, 1.0, 0.0, 'SMOOTHSTEP')
     pv = vor(3400.0, 'F1', (1.0, 1.0, 1.0), 1.0)
@@ -319,7 +326,7 @@ def skin_material(name="skin", base=(0.42, 0.29, 0.235)):
     cre = node(nt, 'ShaderNodeTexNoise', Scale=1.0, Detail=6.0, Roughness=0.62, Distortion=0.6)
     lnk(nt, mp.outputs[0], cre.inputs['Vector'])
     crink = mr(cre.outputs['Fac'], 0.35, 0.65, -1.0, 1.0)
-    h = math2('MULTIPLY', furrow1, -0.9)
+    h = math2('MULTIPLY', furrow1, -0.45)
     h = math2('MULTIPLY_ADD', furrow2, -0.35, ) if False else math2('ADD', h, math2('MULTIPLY', furrow2, -0.35))
     h = math2('ADD', h, math2('MULTIPLY', crink, 0.45))
     h = math2('ADD', h, math2('MULTIPLY', pore, -0.18))
