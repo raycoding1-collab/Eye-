@@ -1,0 +1,1 @@
+{"y0": 222, "h": 366, "W": 3840, "H": 2160, "overlap": 48, "seconds": 3571.560455083847, "samples": 256, "args": ["--rig", "ajar", "--quality", "final", "--threshold", "0.01", "--lightgroups"]}
