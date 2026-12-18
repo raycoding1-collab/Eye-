@@ -28,6 +28,8 @@ def parse():
     ap.add_argument('--look', default='AgX - Base Contrast'); ap.add_argument('--exposure', type=float, default=0.0)
     ap.add_argument('--field', type=float, default=FIELD_W)
     ap.add_argument('--center', default=None)
+    ap.add_argument('--lightgroups', action='store_true',
+                    help='also write denoised per-light EXRs (<out>_key.exr, <out>_fill.exr) for exact relighting')
     return ap.parse_args()
 
 
@@ -41,6 +43,35 @@ def clay_override(sc):
             if ob.data.materials:
                 ob.data.materials.clear()
             ob.data.materials.append(m)
+
+
+def setup_lightgroups(sc, out):
+    """Key (door-gap light) and fill (archway) in separate light groups; the compositor denoises each with the
+    render's albedo/normal and writes it next to the beauty EXR. Light is additive, so key + fill = beauty."""
+    vl = sc.view_layers[0]
+    for n in ("key", "fill"):
+        vl.lightgroups.add(name=n)
+    for ob in sc.objects:
+        if ob.name.startswith("key"):
+            ob.lightgroup = "key"
+        elif ob.name.startswith("archway"):
+            ob.lightgroup = "fill"
+    vl.cycles.denoising_store_passes = True
+    sc.render.compositor_device = 'CPU'; sc.render.compositor_denoise_device = 'CPU'
+    tree = bpy.data.node_groups.new("comp", "CompositorNodeTree"); sc.compositing_node_group = tree
+    rl = tree.nodes.new("CompositorNodeRLayers")
+    fo = tree.nodes.new("CompositorNodeOutputFile")
+    fo.directory = os.path.dirname(os.path.abspath(out)) + os.sep
+    fo.file_name = os.path.splitext(os.path.basename(out))[0] + "_"
+    fo.format.media_type = 'IMAGE'; fo.format.file_format = 'OPEN_EXR'; fo.format.color_depth = '32'
+    fo.format.exr_codec = 'ZIP'
+    for n in ("key", "fill"):
+        fo.file_output_items.new('RGBA', n)
+        dn = tree.nodes.new("CompositorNodeDenoise")
+        tree.links.new(rl.outputs[f"Combined_{n}"], dn.inputs['Image'])
+        tree.links.new(rl.outputs["Denoising Albedo"], dn.inputs['Albedo'])
+        tree.links.new(rl.outputs["Denoising Normal"], dn.inputs['Normal'])
+        tree.links.new(dn.outputs['Image'], fo.inputs[n])
 
 
 def main():
@@ -79,6 +110,8 @@ def main():
         sc.render.image_settings.color_depth = '32'
         sc.render.image_settings.exr_codec = 'ZIP'
         sc.render.image_settings.color_mode = 'RGBA'
+    if a.lightgroups:
+        setup_lightgroups(sc, a.out)
     util.render(sc, a.out)
 
 
