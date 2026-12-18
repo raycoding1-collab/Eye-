@@ -10,7 +10,7 @@ import argparse, os, shutil, subprocess, sys
 import numpy as np
 import bpy
 from PIL import Image
-from scripts.post import load_exr, vignette, halation, grain
+from scripts.post import load_exr, vignette, halation, grain, burn
 
 
 def smooth(t):
@@ -36,6 +36,7 @@ def main():
     H, W, _ = B.shape
     tot = K + F
     rk = np.where(tot > 1e-6, K / np.maximum(tot, 1e-6), 0.0)      # beauty split by light
+    B = burn(B)                                                   # same darkroom burn as the still
     BK = B * rk; BF = B * (1 - rk)
     ow = a.size; oh = ow * 9 // 16
     n = int(round(a.seconds * a.fps))

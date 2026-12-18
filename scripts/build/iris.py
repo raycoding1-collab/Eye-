@@ -267,14 +267,14 @@ class Iris:
         vp = np.where(V < VC, 0.30 * V / VC, 0.30 + 0.70 * (V - VC) / (1 - VC))
         # anime-hyperreal palette: luminous ice-cyan at the pupil, vivid saturated blue, a bold near-black limbal ring
         stops = np.array([
-            (0.00, .14, .58, .98), (0.20, .18, .66, 1.0), (0.30, .22, .70, 1.0), (0.36, .08, .42, .98),
+            (0.00, .22, .50, 1.0), (0.20, .27, .58, 1.0), (0.30, .30, .62, 1.0), (0.36, .08, .40, .98),
             (0.55, .04, .30, .95), (0.72, .02, .16, .80), (0.84, .008, .05, .34), (0.92, .003, .012, .07),
             (1.00, .002, .004, .02)])
         alb = np.stack([np.interp(vp, stops[:, 0], stops[:, c]) for c in (1, 2, 3)], -1)
         # crest from the pre-crypt surface, so crypt rims do not read as pale halos
         smooth = gaussian_filter(self.H_precrypt, sigma=(self.NV * 0.015, self.NT * 0.006), mode=('nearest', 'wrap'))
         crest = np.clip((self.H_precrypt - smooth) / 0.05, -1, 1)
-        ice = np.array([0.40, 0.80, 1.0])
+        ice = np.array([0.48, 0.72, 1.0])
         wpos = np.clip(crest, 0, 1)[..., None] * 0.18 * (1 - smoothstep(0.7, 0.9, vp))[..., None]
         # strands differ in brightness: some bundles catch more scattering tissue than others
         rv = np.random.default_rng(SEED + 9)

@@ -72,6 +72,16 @@ def vignette(rgb, stops=1.1):
     return rgb * (2.0 ** (-stops * r ** 2.2))[..., None]
 
 
+def burn(rgb, cx=0.86, cy=0.52, rx=0.10, ry=0.26, stops=0.6):
+    """Darkroom burn: a soft elliptical mask (fractions of the frame) darkened by `stops`. Used on the temporal
+    sclera, which faces the key directly and would otherwise compete with the iris."""
+    h, w, _ = rgb.shape
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = ((xx / w - cx) / rx) ** 2 + ((yy / h - cy) / ry) ** 2
+    m = np.exp(-d * 1.5)
+    return rgb * (2.0 ** (-stops * m))[..., None]
+
+
 def grain(rgb, amount, seed=SEED):
     rng = np.random.default_rng(seed)
     h, w, _ = rgb.shape
@@ -107,6 +117,7 @@ def finish(inp, outbase, hal, gr, look, exposure, vig=True):
     rgb = a[..., :3].astype(np.float32)
     w = rgb.shape[1]
     if vig:
+        rgb = burn(rgb)
         rgb = vignette(rgb)
     if hal > 0:
         rgb = halation(rgb, hal, w)
