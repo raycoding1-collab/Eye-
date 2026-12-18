@@ -265,15 +265,16 @@ class Iris:
     def _albedo(self):
         V = self.v[:, None]; VC = self.vc[None, :]
         vp = np.where(V < VC, 0.30 * V / VC, 0.30 + 0.70 * (V - VC) / (1 - VC))
+        # anime-hyperreal palette: luminous ice-cyan at the pupil, vivid saturated blue, a bold near-black limbal ring
         stops = np.array([
-            (0.00, .27, .44, .68), (0.20, .33, .52, .78), (0.30, .40, .58, .82), (0.36, .20, .46, .90),
-            (0.55, .08, .32, .90), (0.72, .035, .17, .66), (0.85, .012, .055, .26), (0.93, .005, .018, .07),
-            (1.00, .003, .006, .02)])
+            (0.00, .30, .62, .95), (0.20, .36, .70, .98), (0.30, .42, .74, .98), (0.36, .10, .45, .98),
+            (0.55, .04, .30, .95), (0.72, .02, .16, .80), (0.84, .008, .05, .34), (0.92, .003, .012, .07),
+            (1.00, .002, .004, .02)])
         alb = np.stack([np.interp(vp, stops[:, 0], stops[:, c]) for c in (1, 2, 3)], -1)
         # crest from the pre-crypt surface, so crypt rims do not read as pale halos
         smooth = gaussian_filter(self.H_precrypt, sigma=(self.NV * 0.015, self.NT * 0.006), mode=('nearest', 'wrap'))
         crest = np.clip((self.H_precrypt - smooth) / 0.05, -1, 1)
-        ice = np.array([0.58, 0.78, 0.98])
+        ice = np.array([0.55, 0.86, 1.0])
         wpos = np.clip(crest, 0, 1)[..., None] * 0.18 * (1 - smoothstep(0.7, 0.9, vp))[..., None]
         # strands differ in brightness: some bundles catch more scattering tissue than others
         rv = np.random.default_rng(SEED + 9)

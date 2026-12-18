@@ -276,7 +276,7 @@ def plica(name):
 
 
 # ------------------------------------------------------------------ materials
-def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
+def skin_material(name="skin", base=(0.42, 0.29, 0.235)):
     """Thin eyelid skin under raking light. Relief: a fine polygonal furrow network stretched along the lid
     (the dominant macro cue of real skin), a finer secondary network, crinkles, sparse pores. Colour: mottling,
     redness toward the margin, a few freckles, furrows slightly darker. Sheen: oily, broken by relief and noise.
@@ -333,20 +333,20 @@ def skin_material(name="skin", base=(0.40, 0.285, 0.235)):
     dist = math2('POWER', math2('ADD', math2('MULTIPLY', du, du), math2('MULTIPLY', da, da)), 0.5)
     meib = mr(dist, 0.012, 0.03, 1.0, 0.0, 'SMOOTHSTEP')
     h = math2('ADD', h, math2('MULTIPLY', meib, -0.6))
-    bstr = mr(wet.outputs[0], 0.0, 1.0, 1.0, 0.25)
+    bstr = mr(wet.outputs[0], 0.0, 1.0, 0.55, 0.2)
     bump = node(nt, 'ShaderNodeBump', Distance=0.000035)
     lnk(nt, bstr, bump.inputs['Strength']); lnk(nt, h, bump.inputs['Height'])
     # colour
     n_bl = node(nt, 'ShaderNodeTexNoise', Scale=160.0, Detail=5.0, Roughness=0.6)
     lnk(nt, tc.outputs['Object'], n_bl.inputs['Vector'])
-    blot = mr(n_bl.outputs['Fac'], 0.3, 0.7, 0.86, 1.08)
+    blot = mr(n_bl.outputs['Fac'], 0.3, 0.7, 0.93, 1.04)
     sk = node(nt, 'ShaderNodeVectorMath', _operation='SCALE'); sk.inputs[0].default_value = base
     lnk(nt, blot, sk.inputs['Scale'])
     red = node(nt, 'ShaderNodeMix', _data_type='RGBA'); lnk(nt, math2('MULTIPLY', near.outputs[0], 0.55), red.inputs[0])
     lnk(nt, sk.outputs[0], red.inputs[6]); red.inputs[7].default_value = (0.43, 0.235, 0.205, 1)
     fr = vor(900.0, 'F1', (1.0, 1.0, 1.0), 1.0)
     frk = math2('MULTIPLY', mr(fr.outputs['Distance'], 0.0, 0.18, 1.0, 0.0, 'SMOOTHSTEP'), mr(fr.outputs['Color'], 0.0, 1.0, 0.0, 1.0))
-    frk = math2('GREATER_THAN', frk, 0.82)
+    frk = math2('GREATER_THAN', frk, 2.0)
     frc = node(nt, 'ShaderNodeMix', _data_type='RGBA', _blend_type='MULTIPLY'); lnk(nt, math2('MULTIPLY', frk, 0.35), frc.inputs[0])
     lnk(nt, red.outputs[2], frc.inputs[6]); frc.inputs[7].default_value = (0.62, 0.48, 0.40, 1)
     fd = node(nt, 'ShaderNodeMix', _data_type='RGBA', _blend_type='MULTIPLY'); lnk(nt, math2('MULTIPLY', furrow1, 0.12), fd.inputs[0])
@@ -386,9 +386,9 @@ def caruncle_material():
     m, nt, out = new_material("caruncle")
     tc = node(nt, 'ShaderNodeTexCoord')
     n1 = node(nt, 'ShaderNodeTexNoise', Scale=3000.0, Detail=5.0, Roughness=0.6); lnk(nt, tc.outputs['Object'], n1.inputs['Vector'])
-    bump = node(nt, 'ShaderNodeBump', Strength=0.25, Distance=0.00003); lnk(nt, n1.outputs['Fac'], bump.inputs['Height'])
+    bump = node(nt, 'ShaderNodeBump', Strength=0.12, Distance=0.00003); lnk(nt, n1.outputs['Fac'], bump.inputs['Height'])
     p = node(nt, 'ShaderNodeBsdfPrincipled')
-    p.inputs['Base Color'].default_value = (0.52, 0.29, 0.26, 1)
+    p.inputs['Base Color'].default_value = (0.55, 0.25, 0.23, 1)
     p.inputs['Subsurface Weight'].default_value = 1.0
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.3, 0.2)
     p.inputs['Subsurface Scale'].default_value = 0.0012

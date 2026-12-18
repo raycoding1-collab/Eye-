@@ -3,7 +3,7 @@ full frame. Crops use the same camera as the final, so they are the final pixels
 python -m scripts.review OUTDIR [--crops pupil,tearline,...] [--samples 256] [--full 960] [extra scene args]"""
 import argparse, os, subprocess, sys, time
 
-# fractions of the frame (x0, y0, x1, y1), origin top-left; frame 30 x 16.875 mm centred at (-1.5, 0.3) mm
+# fractions of the frame (x0, y0, x1, y1), origin top-left; frame 28 x 15.75 mm centred at (-1.5, 0.3) mm
 CROPS = {
     'pupil':        (0.460, 0.440, 0.627, 0.607),   # pupil edge, ruff, pupillary zone, collarette
     'nasal_iris':   (0.300, 0.440, 0.467, 0.607),   # caustic crescent side, crypts, limbus

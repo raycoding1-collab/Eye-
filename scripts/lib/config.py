@@ -30,14 +30,14 @@ CORNEA_APEX_Y = LIMBUS_Y - CORNEA_SAG          # ~-13.07
 IRIS_ROOT_R = 6.0
 IRIS_REF_Y = -9.45
 IRIS_ROOT_Y = IRIS_REF_Y       # alias used by older tests
-PUPIL_R = 1.72                 # 3.44 mm pupil
+PUPIL_R = 1.52                 # 3.04 mm pupil (constricted by the strong key; lets the iris dominate)
 PUPIL_CENTER = (-0.24, -0.13)  # mm (x, z): nasal (-X) and inferior
 PUPIL_ELLIPSE = 0.035          # fractional ellipticity
 PUPIL_ELLIPSE_ANGLE = 0.6      # rad
 
 # Camera: 100 mm macro at ~1:1, modelled by its entrance pupil distance and field of view.
 CAM_DIST = 190.0               # entrance pupil to iris, mm
-FIELD_W = 30.0                 # mm across the frame (16:9 -> 16.9 mm tall; iris ~2/3 of the height)
+FIELD_W = 28.0                 # mm across the frame (16:9 -> 15.75 mm tall; iris dominates the height)
 SENSOR_W = 36.0
 FSTOP_NOMINAL = 8.0
 MAGNIFICATION = SENSOR_W / FIELD_W   # 1.125
