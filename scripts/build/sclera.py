@@ -142,13 +142,13 @@ def sclera_material(seed=SEED):
     dg = node(nt, 'ShaderNodeMath', _operation='MULTIPLY'); lnk(nt, sp.outputs['Green'], dg.inputs[0]); dg.inputs[1].default_value = 0.75
     lnk(nt, dg.outputs[0], deepm.inputs[0]); lnk(nt, motm.outputs[0], deepm.inputs[6]); deepm.inputs[7].default_value = (0.78, 0.52, 0.62, 1)
     supm = node(nt, 'ShaderNodeMix', _data_type='RGBA', _blend_type='MULTIPLY')
-    lnk(nt, sp.outputs['Red'], supm.inputs[0]); lnk(nt, deepm.outputs[2], supm.inputs[6]); supm.inputs[7].default_value = (0.66, 0.13, 0.10, 1)
+    lnk(nt, sp.outputs['Red'], supm.inputs[0]); lnk(nt, deepm.outputs[2], supm.inputs[6]); supm.inputs[7].default_value = (0.58, 0.11, 0.09, 1)
     p = node(nt, 'ShaderNodeBsdfPrincipled')
     lnk(nt, supm.outputs[2], p.inputs['Base Color'])
     p.inputs['Subsurface Weight'].default_value = 1.0
-    p.inputs['Subsurface Radius'].default_value = (1.0, 0.55, 0.35)
-    p.inputs['Subsurface Scale'].default_value = 0.0006
-    p.inputs['Roughness'].default_value = 0.55
-    p.inputs['Specular IOR Level'].default_value = 0.15
+    p.inputs['Subsurface Radius'].default_value = (1.0, 0.5, 0.32)
+    p.inputs['Subsurface Scale'].default_value = 0.00035
+    p.inputs['Roughness'].default_value = 0.7
+    p.inputs['Specular IOR Level'].default_value = 0.0      # all gloss comes from the tear film above
     limbal_alpha(nt, p.outputs[0], out)
     return m

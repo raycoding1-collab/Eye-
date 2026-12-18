@@ -38,7 +38,7 @@ def margin_z(x, upper):
     # exponents < 0.7 at the medial end give a blunt, rounded inner corner (the caruncle's U);
     # the upper lid peaks just nasal of the pupil, the lower lid is lowest just temporal of it
     if upper:
-        return zb + 4.24 * beta_bump(u, 0.60, 0.75) * (1 + 0.015 * np.sin(7.0 * u + 0.4))
+        return zb + 3.75 * beta_bump(u, 0.60, 0.75) * (1 + 0.015 * np.sin(7.0 * u + 0.4))
     f = np.clip(u, 1e-6, 1) ** 0.62 * np.clip(1 - u, 0, 1) ** 0.95 * (1 + 3.0 * u * u)   # blunt medial, acute lateral
     uu_ = np.linspace(0, 1, 2001); fm = (uu_ ** 0.62 * (1 - uu_) ** 0.95 * (1 + 3.0 * uu_ * uu_)).max()
     return zb - 5.78 * (f / fm) * (1 + 0.012 * np.sin(9.0 * u + 1.3))
@@ -250,13 +250,13 @@ def caruncle(name, seed=SEED + 5):
     nu, nv = 96, 64
     th = np.linspace(0, 2 * np.pi, nu, endpoint=False); ph = np.linspace(0.02, np.pi - 0.02, nv)
     TH, PH = np.meshgrid(th, ph)
-    rad = np.array([1.6, 1.3, 1.8])
+    rad = np.array([1.3, 1.1, 1.5])
     bump = sum(rng.uniform(0.03, 0.09) * np.sin(rng.integers(2, 7) * TH + rng.uniform(0, 6)) *
                np.sin(rng.integers(2, 6) * PH + rng.uniform(0, 6)) for _ in range(8))
     X = rad[0] * np.sin(PH) * np.cos(TH) * (1 + bump)
     Y = rad[1] * np.cos(PH) * (1 + bump)
     Z = rad[2] * np.sin(PH) * np.sin(TH) * (1 + bump)
-    c = np.array([-13.2, -5.0, -0.4])
+    c = np.array([-13.3, -4.6, -0.4])
     P = np.stack([X + c[0], Y + c[1], Z + c[2]], -1)
     ob = util.mesh_from_grid(name, P * MM, closed_u=True)
     return ob
@@ -388,7 +388,7 @@ def caruncle_material():
     n1 = node(nt, 'ShaderNodeTexNoise', Scale=3000.0, Detail=5.0, Roughness=0.6); lnk(nt, tc.outputs['Object'], n1.inputs['Vector'])
     bump = node(nt, 'ShaderNodeBump', Strength=0.12, Distance=0.00003); lnk(nt, n1.outputs['Fac'], bump.inputs['Height'])
     p = node(nt, 'ShaderNodeBsdfPrincipled')
-    p.inputs['Base Color'].default_value = (0.55, 0.25, 0.23, 1)
+    p.inputs['Base Color'].default_value = (0.58, 0.36, 0.33, 1)
     p.inputs['Subsurface Weight'].default_value = 1.0
     p.inputs['Subsurface Radius'].default_value = (1.0, 0.3, 0.2)
     p.inputs['Subsurface Scale'].default_value = 0.0012

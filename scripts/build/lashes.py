@@ -38,7 +38,7 @@ def lash_set(upper, rng, npts=26):
     xs = []
     x = MEDIAL[0] + (2.2 if upper else 3.0)
     end = LATERAL[0] - (0.9 if upper else 2.0)
-    base_gap = 0.155 if upper else 0.75
+    base_gap = 0.155 if upper else 1.05
     while x < end:
         u = (x - MEDIAL[0]) / span
         dens = 0.45 + 0.75 * smoothstep(0.05, 0.35, u) - 0.2 * smoothstep(0.85, 1.0, u)
@@ -53,7 +53,7 @@ def lash_set(upper, rng, npts=26):
     u = (xs - MEDIAL[0]) / span
     # lengths (mm): longest in the central-lateral third
     bell = np.exp(-((u - 0.58) / 0.30) ** 2)
-    L = (6.6 + 3.1 * bell if upper else 2.8 + 1.6 * bell) * rng.uniform(0.8, 1.12, n)
+    L = (6.6 + 3.1 * bell if upper else 2.2 + 1.2 * bell) * rng.uniform(0.7, 1.15, n)
     L *= np.where(rows == 2, 0.8, 1.0)
     # initial direction: out of the margin, slightly toward the fissure; fan toward the canthi
     d = nrm - (0.50 if upper else 0.25) * b
@@ -64,7 +64,7 @@ def lash_set(upper, rng, npts=26):
     d = rot(d, b, fan)
     curl_total = np.radians((rng.uniform(55, 120, n) if upper else rng.uniform(15, 60, n)))
     k = np.cross(d, b); k /= np.linalg.norm(k, axis=1)[:, None]
-    lateral_bend = np.radians(rng.normal(0, 14, n))
+    lateral_bend = np.radians(rng.normal(0, 22, n))
     pts = np.zeros((n, npts, 3)); pts[:, 0] = root
     s = np.linspace(0, 1, npts)
     dirs = d.copy()
@@ -84,7 +84,7 @@ def lash_set(upper, rng, npts=26):
         mean = pts[idx].mean(0)
         wcl = rng.uniform(0.5, 0.85) * (s ** 1.4)[None, :, None]
         pts[idx] = pts[idx] * (1 - wcl) + mean[None] * wcl
-    r0 = (rng.uniform(0.055, 0.075, n) if upper else rng.uniform(0.026, 0.040, n))
+    r0 = (rng.uniform(0.050, 0.078, n) if upper else rng.uniform(0.022, 0.034, n))
     radii = r0[:, None] * (1 - 0.92 * s[None] ** 1.15) + 0.002
     return [p * MM for p in pts], [r * MM for r in radii]
 
