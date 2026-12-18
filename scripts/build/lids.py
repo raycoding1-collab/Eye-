@@ -152,6 +152,9 @@ def skin_heightfield(res=0.045, xr=(-24.0, 20.0), zr=(-16.0, 16.5), seed=SEED):
     hl = np.interp(d, PROFILE_LOWER[:, 0], PROFILE_LOWER[:, 1], left=-0.3)
     h = np.where(upper, hu, hl)
     taper = 0.35 + 0.65 * smoothstep(0.0, 0.13, u) * (1 - smoothstep(0.87, 1.0, u))
+    # real margins vary along their length: thickness wanders +-12 %, never a uniform rim
+    wob = sum(rng.uniform(0.03, 0.06) * np.sin(2 * np.pi * rng.uniform(1.5, 7.0) * u + rng.uniform(0, 6.3)) for _ in range(4))
+    taper = taper * (1 + wob * np.where(upper, 1.0, 0.8))
     h = np.where(d < 2.0, h * taper, h * taper + (h - h * taper) * smoothstep(2.0, 5.0, d))
     # low-frequency skin irregularity + fine crinkle on the lid
     from scipy.ndimage import gaussian_filter

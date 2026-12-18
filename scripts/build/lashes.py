@@ -38,7 +38,7 @@ def lash_set(upper, rng, npts=26):
     xs = []
     x = MEDIAL[0] + (2.2 if upper else 3.0)
     end = LATERAL[0] - (0.9 if upper else 2.0)
-    base_gap = 0.155 if upper else 0.62
+    base_gap = 0.155 if upper else 0.75
     while x < end:
         u = (x - MEDIAL[0]) / span
         dens = 0.45 + 0.75 * smoothstep(0.05, 0.35, u) - 0.2 * smoothstep(0.85, 1.0, u)
@@ -58,7 +58,7 @@ def lash_set(upper, rng, npts=26):
     # initial direction: out of the margin, slightly toward the fissure; fan toward the canthi
     d = nrm - (0.50 if upper else 0.25) * b
     d /= np.linalg.norm(d, axis=1)[:, None]
-    fan = np.radians(32) * (u - 0.5) * (1 if upper else -1) + np.radians(rng.normal(0, 5, n))
+    fan = np.radians(32 if upper else 22) * (u - 0.5) * (1 if upper else -1) + np.radians(rng.normal(0, 5 if upper else 11, n))
     cross_mask = rng.random(n) < 0.08
     fan += np.where(cross_mask, np.radians(rng.choice([-1, 1], n) * rng.uniform(14, 26, n)), 0)
     d = rot(d, b, fan)

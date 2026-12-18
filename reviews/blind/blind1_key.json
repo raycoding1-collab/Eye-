@@ -1,0 +1,32 @@
+{
+ "sample_a.png": {
+  "source": "reviews/round4/crop_pupil.png",
+  "box": "0.4375,0.0,1.0,1.0",
+  "label": "iris_pupil_right"
+ },
+ "sample_b.png": {
+  "source": "reviews/round4/crop_pupil.png",
+  "box": "0.0,0.0,0.5625,1.0",
+  "label": "iris_pupil_left"
+ },
+ "sample_c.png": {
+  "source": "reviews/round4/crop_tearline.png",
+  "box": "0.4375,0.0,1.0,1.0",
+  "label": "tearline_right"
+ },
+ "sample_d.png": {
+  "source": "reviews/round4/crop_tearline.png",
+  "box": "0.0,0.0,0.5625,1.0",
+  "label": "tearline_left"
+ },
+ "sample_e.png": {
+  "source": "reviews/round3/crop_nasal_iris.png",
+  "box": "0.4375,0.0,1.0,1.0",
+  "label": "collarette"
+ },
+ "sample_f.png": {
+  "source": "reviews/round3/crop_nasal_iris.png",
+  "box": "0.2,0.0,0.7625,1.0",
+  "label": "limbus_ciliary"
+ }
+}
