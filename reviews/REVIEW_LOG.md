@@ -112,3 +112,11 @@ Tests: blind test 1 judged all six crops CG (before the iris/skin/sclera rebuild
 "hard to look away" and its realism notes were fixed before the final. A second blind test was not run: after the
 change to an anime-hyperreal target, "passes as a photograph" is no longer the goal, so the brief's two-clean-passes
 gate was not met and is not claimed.
+
+## Skin re-render (v2, final)
+The skin-furrow fix was proven at 100% before rendering: v2 (softer, warped network) still showed crackle, so v3
+varies furrow depth so most polygon edges fade, as on real lid skin (`reviews/skinfix/crackle_v1_v2_v3.png`).
+Strips 1, 2, 6, 7 (in-focus lid skin) re-rendered with v3; strips 0, 3, 4, 5 reused. 100% checks: upper margin
+(`skinfix/upper_margin_v2_100pct.png`) and lower lid (`skinfix/final_v2_crackle_region.png`) show soft skin with faint
+creases and no crackle; the three overlap bands between reused and re-rendered strips show no seams.
+Outputs: `renders/final/eye_4k.png` / `.jpg`, `renders/final/eye_film.mp4`; previous versions kept as `*_v1`.
